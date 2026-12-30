@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>GirisDialog</class>
+ <widget class="QDialog" name="GirisDialog">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>320</width><height>330</height></rect>
+  </property>
+  <property name="windowTitle">
+   <string>Oturum aç</string>
+  </property>
+  <property name="styleSheet">
+   <string>QDialog { background: #F8F5F5; }
+QWidget { font-family: "Segoe UI"; font-size: 14px; color: #382D30; }
+#lbl_baslik { font-size: 21px; font-weight: 700; color: #7A1F2B; }
+#lbl_mesaj { color: #A52C38; }
+QLineEdit { background: #FFFFFF; border: 1px solid #E9DDE0; border-radius: 8px; padding: 8px; }
+QPushButton { background: #F8E7E8; color: #A52C38; border: none; border-radius: 8px; padding: 9px; }
+#btn_giris { background: #7A1F2B; color: #FFFFFF; }</string>
+  </property>
+  <layout class="QVBoxLayout" name="lay_giris">
+   <item>
+    <widget class="QLabel" name="lbl_baslik">
+     <property name="text">
+      <string>🎮 Game Tracker</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="le_kullanici">
+     <property name="placeholderText">
+      <string>Kullanıcı adı</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLineEdit" name="le_sifre">
+     <property name="echoMode">
+      <enum>QLineEdit::Password</enum>
+     </property>
+     <property name="placeholderText">
+      <string>Şifre</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="lbl_mesaj">
+     <property name="text">
+      <string></string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="btn_giris">
+     <property name="text">
+      <string>Oturum aç</string>
+     </property>
+     <property name="default">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="btn_kayit">
+     <property name="text">
+      <string>Kayıt ol</string>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
