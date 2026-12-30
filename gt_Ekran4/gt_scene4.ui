@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>StatisticsWindow</class>
+ <widget class="QMainWindow" name="StatisticsWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1080</width>
+    <height>730</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>960</width>
+    <height>640</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>Game Tracker | İstatistikler</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">
+QMainWindow, QWidget#centralwidget, QWidget#content { background:#F8F5F5; color:#382D30; }
+QFrame#frame_menu { background:#7A1F2B; border:0; }
+QLineEdit#menuSearch { background:#FFFFFF; color:#382D30; border:0; border-radius:9px; padding:9px; }
+QFrame#frame_menu QPushButton { background:transparent; color:#FFF7F7; border:0; border-radius:9px;
+    text-align:left; padding:11px 10px; min-height:22px; font-size:12px; font-weight:600; }
+QFrame#frame_menu QPushButton:hover { background:#A52C38; }
+QFrame#frame_menu QPushButton:disabled { background:#B8323E; color:#FFFFFF; }
+QFrame#frame_menu QPushButton#btn_istatistik { background:#B8323E; font-weight:700; }
+QPushButton#btn_menu { background:#F8E7E8; color:#A52C38; font-size:18px; padding:6px 12px; border:0; border-radius:9px; }
+QPushButton#btn_menu:hover { background:#F2D3D6; }
+QLabel#eyebrow { color:#B8323E; font-size:9pt; font-weight:800; letter-spacing:1px; }
+QLabel#pageTitle { color:#7A1F2B; font-size:27pt; font-weight:800; }
+QLabel#subtitle, QLabel#footerNote { color:#766A6D; font-size:10pt; }
+QLabel#previewBadge { color:#96313C; background:#F7E5E7; border-radius:9px; padding:8px 12px; font-weight:700; }
+QFrame#totalCard, QFrame#completedCard, QFrame#hoursCard,
+QFrame#statusCard, QFrame#genreCard { background:white; border:1px solid #E9DDE0; border-radius:14px; }
+QLabel#totalValue, QLabel#completedValue, QLabel#hoursValue { color:#B8323E; font-size:28pt; font-weight:800; }
+QLabel#totalCaption, QLabel#completedCaption, QLabel#hoursCaption { color:#766A6D; font-size:10pt; font-weight:600; }
+QLabel#statusTitle, QLabel#genreTitle { color:#382D30; font-size:15pt; font-weight:750; }
+QLabel#statusHint, QLabel#genreHint { color:#827579; font-size:9pt; padding-bottom:4px; }
+QProgressBar { background:#F5EBED; border:0; border-radius:6px; min-height:14px; max-height:14px;
+    text-align:center; color:#7A1F2B; }
+QProgressBar::chunk { background:#C94A55; border-radius:6px; }
+QFrame#appHeader { background:#FFFFFF; border-bottom:1px solid #E9DDE0; }
+QLabel#appBrand { color:#7A1F2B; font-size:22px; font-weight:700; }
+   </string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="rootLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="frame_menu">
+      <property name="minimumSize">
+       <size>
+        <width>210</width>
+        <height>0</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>210</width>
+        <height>16777215</height>
+       </size>
+      </property>
+      <layout class="QVBoxLayout" name="sidebarLayout">
+       <property name="spacing">
+        <number>8</number>
+       </property>
+       <property name="leftMargin">
+        <number>14</number>
+       </property>
+       <property name="topMargin">
+        <number>14</number>
+       </property>
+       <property name="rightMargin">
+        <number>14</number>
+       </property>
+       <property name="bottomMargin">
+        <number>14</number>
+       </property>
+       <item>
+        <widget class="QLineEdit" name="menuSearch">
+         <property name="placeholderText">
+          <string>Oyun ara...</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_anasayfa">
+         <property name="text">
+          <string>🏠  Ana sayfa</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_kutuphane">
+         <property name="text">
+          <string>📚  Kütüphane</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_oyun_ekle">
+         <property name="text">
+          <string>➕  Yeni oyun ekle</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_oyun_takip">
+         <property name="text">
+          <string>🎯  Oyun takip</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_istatistik">
+         <property name="text">
+          <string>📊  İstatistikler</string>
+         </property>
+         <property name="checked">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="sidebarSpacer">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Expanding</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>20</width>
+           <height>40</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_profil">
+         <property name="text">
+          <string>👤  Profil</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_tema">
+         <property name="text">
+          <string>🌙  Koyu mod</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_oturum_kapat">
+         <property name="text">
+          <string>↪  Oturumu kapat</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btn_cikis">
+         <property name="text">
+          <string>⏻  Çıkış</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="content" native="true">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing">
+        <number>18</number>
+       </property>
+       <property name="leftMargin">
+        <number>30</number>
+       </property>
+       <property name="topMargin">
+        <number>26</number>
+       </property>
+       <property name="rightMargin">
+        <number>30</number>
+       </property>
+       <property name="bottomMargin">
+        <number>24</number>
+       </property>
+       <item>
+        <layout class="QHBoxLayout" name="headerLayout">
+         <item>
+          <widget class="QPushButton" name="btn_menu">
+           <property name="text">
+            <string>☰</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="titleLayout">
+           <item>
+            <widget class="QLabel" name="eyebrow">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="pageTitle">
+             <property name="text">
+              <string>İstatistikler</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="subtitle">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="headerSpacer">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QLabel" name="previewBadge">
+           <property name="text">
+            <string>ÖNİZLEME VERİSİ</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="summaryLayout">
+         <property name="spacing">
+          <number>14</number>
+         </property>
+         <item>
+          <widget class="QFrame" name="totalCard">
+           <layout class="QVBoxLayout" name="totalLayout">
+            <property name="leftMargin">
+             <number>18</number>
+            </property>
+            <property name="topMargin">
+             <number>16</number>
+            </property>
+            <property name="rightMargin">
+             <number>18</number>
+            </property>
+            <property name="bottomMargin">
+             <number>16</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="totalValue">
+              <property name="text">
+               <string>0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="totalCaption">
+              <property name="text">
+               <string>Toplam oyun</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="completedCard">
+           <layout class="QVBoxLayout" name="completedLayout">
+            <property name="leftMargin">
+             <number>18</number>
+            </property>
+            <property name="topMargin">
+             <number>16</number>
+            </property>
+            <property name="rightMargin">
+             <number>18</number>
+            </property>
+            <property name="bottomMargin">
+             <number>16</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="completedValue">
+              <property name="text">
+               <string>0</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="completedCaption">
+              <property name="text">
+               <string>Tamamlanan</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="hoursCard">
+           <layout class="QVBoxLayout" name="hoursLayout">
+            <property name="leftMargin">
+             <number>18</number>
+            </property>
+            <property name="topMargin">
+             <number>16</number>
+            </property>
+            <property name="rightMargin">
+             <number>18</number>
+            </property>
+            <property name="bottomMargin">
+             <number>16</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="hoursValue">
+              <property name="text">
+               <string>0 sa</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="hoursCaption">
+              <property name="text">
+               <string>Toplam oynama süresi</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="bodyLayout">
+         <property name="spacing">
+          <number>14</number>
+         </property>
+         <item>
+          <widget class="QFrame" name="statusCard">
+           <layout class="QVBoxLayout" name="statusLayout">
+            <property name="spacing">
+             <number>12</number>
+            </property>
+            <property name="leftMargin">
+             <number>20</number>
+            </property>
+            <property name="topMargin">
+             <number>18</number>
+            </property>
+            <property name="rightMargin">
+             <number>20</number>
+            </property>
+            <property name="bottomMargin">
+             <number>18</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="statusTitle">
+              <property name="text">
+               <string>Oyun durumları</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="statusHint">
+              <property name="text">
+               <string>Oyunların hangi aşamada olduğunu gör.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="playingLabel">
+              <property name="text">
+               <string>Devam ediyor</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QProgressBar" name="playingBar">
+              <property name="value">
+               <number>0</number>
+              </property>
+              <property name="textVisible">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="finishedLabel">
+              <property name="text">
+               <string>Tamamlandı</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QProgressBar" name="finishedBar">
+              <property name="value">
+               <number>0</number>
+              </property>
+              <property name="textVisible">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="wishlistLabel">
+              <property name="text">
+               <string>İstek listesi</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QProgressBar" name="wishlistBar">
+              <property name="value">
+               <number>0</number>
+              </property>
+              <property name="textVisible">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="statusSpacer">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="genreCard">
+           <layout class="QVBoxLayout" name="genreLayout">
+            <property name="spacing">
+             <number>10</number>
+            </property>
+            <property name="leftMargin">
+             <number>20</number>
+            </property>
+            <property name="topMargin">
+             <number>18</number>
+            </property>
+            <property name="rightMargin">
+             <number>20</number>
+            </property>
+            <property name="bottomMargin">
+             <number>18</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="genreTitle">
+              <property name="text">
+               <string>En çok oynadığın türler</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="genreHint">
+              <property name="text">
+               <string>Koleksiyonundaki oyun türlerine göre.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="genre1">
+              <property name="text">
+               <string>Henüz veri yok</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QProgressBar" name="genreBar1">
+              <property name="value">
+               <number>0</number>
+              </property>
+              <property name="textVisible">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="genre2">
+              <property name="text">
+               <string>Henüz veri yok</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QProgressBar" name="genreBar2">
+              <property name="value">
+               <number>0</number>
+              </property>
+              <property name="textVisible">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="genre3">
+              <property name="text">
+               <string>Henüz veri yok</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QProgressBar" name="genreBar3">
+              <property name="value">
+               <number>0</number>
+              </property>
+              <property name="textVisible">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="genreSpacer">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QLabel" name="footerNote">
+         <property name="text">
+          <string>Gösterilen istatistikler örnek kayıtları kullanır.</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
