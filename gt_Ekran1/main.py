@@ -6,12 +6,10 @@ from urllib.request import urlopen
 
 from PyQt5 import QtCore, QtWidgets, uic
 
-try:
-    from .giris import GirisEkrani, ayar_oku
-    from .ortak import OrtakMenu
-except ImportError:
-    from giris import GirisEkrani, ayar_oku
-    from ortak import OrtakMenu
+from pymongo.errors import PyMongoError
+
+from giris import GirisEkrani, ayar_oku, istemci
+from ortak import OrtakMenu
 
 # .ui dosyasını main.py'nin bulunduğu klasörde arar
 KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +19,8 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 HAVA_URL = ("https://api.open-meteo.com/v1/forecast"
             "?latitude=39.42&longitude=29.98&current=temperature_2m")
 
+
+oyun_kayitlari = istemci["game_tracker"]["oyunlar"]  # Ekran 2 ve 3 ile aynı
 
 # Koyu modda açık temanın üstüne eklenen renkler
 KOYU_TEMA = """
@@ -45,6 +45,7 @@ class AnaSayfa(OrtakMenu, QtWidgets.QMainWindow):
         uic.loadUi(os.path.join(KLASOR, "gt_anasayfa.ui"), self)
 
         self.menuyu_kur()
+        self.verileri_goster()
         self.btn_kutuphane.clicked.connect(lambda: self.ekrani_ac("gt_Ekran3"))
         self.btn_oyun_ekle.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2", ["--add-game"]))
         self.btn_oyun_takip.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2"))
@@ -53,6 +54,45 @@ class AnaSayfa(OrtakMenu, QtWidgets.QMainWindow):
         # Pencere donmasın diye hava durumu arka planda alınır
         self.hava_geldi.connect(self.lbl_hava.setText)
         threading.Thread(target=self.hava_getir, daemon=True).start()
+
+    def verileri_goster(self):
+        """Ana sayfadaki kartları veritabanındaki oyunlarla doldurur."""
+        try:
+            # _id eklenme sırasına göre arttığı için son eleman en yeni oyundur
+            oyunlar = list(oyun_kayitlari.find({"kullanici": self.kullanici}).sort("_id", 1))
+        except PyMongoError:
+            self.lbl_son_eklenen.setText("MongoDB'ye bağlanılamadı.")
+            return
+        if not oyunlar:
+            return  # tasarımdaki "henüz oyun yok" yazıları kalsın
+
+        def adlar(liste):
+            return ", ".join(o["ad"] for o in liste[:3]) or "-"
+
+        self.lbl_toplam.setText(str(len(oyunlar)))
+        self.lbl_tamamlanan.setText(str(sum(o["durum"] == "Tamamlandı" for o in oyunlar)))
+        self.lbl_son_eklenen.setText(oyunlar[-1]["ad"])
+
+        en_cok = max(oyunlar, key=lambda o: o.get("sure", 0))
+        if en_cok.get("sure"):
+            self.lbl_en_cok_oynanan.setText(f'En çok oynanan: {en_cok["ad"]} ({en_cok["sure"]} sa)')
+        sevilenler = [o for o in oyunlar if o.get("puan", 0) >= 8]
+        self.lbl_en_cok_favlanan.setText("Favoriler: " + adlar([o for o in oyunlar if o.get("favori")]))
+        self.lbl_begenilenler.setText("Beğenilenler: " + adlar(sevilenler))
+
+        satirlar = []
+        for durum in ("Oynanıyor", "Tamamlandı", "İstek listesi", "Beklemede"):
+            sayi = sum(o["durum"] == durum for o in oyunlar)
+            cubuk = "■" * round(10 * sayi / len(oyunlar))
+            satirlar.append(f"{durum} ({sayi})\n{cubuk}")
+        self.lbl_grafik.setText("\n".join(satirlar))
+
+        # Öneri: istek listesinde, sevdiğin türlerde olanlar önce gelir
+        turler = {o.get("tur") for o in sevilenler}
+        istekler = [o for o in oyunlar if o["durum"] == "İstek listesi"]
+        istekler.sort(key=lambda o: o.get("tur") not in turler)
+        if istekler:
+            self.lbl_oneriler.setText("Sırada bunlar olabilir: " + adlar(istekler))
 
     def hava_getir(self):
         try:
