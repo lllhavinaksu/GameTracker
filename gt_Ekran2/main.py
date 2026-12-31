@@ -1,6 +1,5 @@
 import os
 import sys
-from functools import partial
 
 from PyQt5 import uic
 from pymongo.errors import PyMongoError
@@ -14,13 +13,12 @@ from PyQt5.QtWidgets import (
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 UI_DOSYASI = os.path.join(KLASOR, "gt_scene2.ui")
-PROJE_KOKU = os.path.dirname(KLASOR)
 
 # giris.py ve ortak.py, gt_Ekran1 klasöründe duruyor
-if PROJE_KOKU not in sys.path:
-    sys.path.insert(0, PROJE_KOKU)
-from gt_Ekran1.giris import ayar_oku, istemci
-from gt_Ekran1.ortak import OrtakMenu
+sys.path.append(os.path.join(os.path.dirname(KLASOR), "gt_Ekran1"))
+from giris import ayar_oku, istemci
+from ortak import OrtakMenu
+from turler import TURLER, tur_sec
 
 oyun_kayitlari = istemci["game_tracker"]["oyunlar"]
 
@@ -75,8 +73,7 @@ class OyunFormu(QDialog):
         self.spnSure.setRange(0, 99999)
         self.spnSure.setSuffix(" saat")
         self.cmbTur = QComboBox()
-        self.cmbTur.setEditable(True)
-        self.cmbTur.addItems(["Aksiyon", "Macera", "RPG", "Puzzle", "Simülasyon", "Strateji", "Korku", "Spor", "Diğer"])
+        self.cmbTur.addItems(TURLER)
         self.spnPuan = QSpinBox()
         self.spnPuan.setRange(0, 10)
         self.spnPuan.setSpecialValueText("Puan yok")
@@ -107,7 +104,7 @@ class OyunFormu(QDialog):
             self.txtGelistirici.setText(oyun["gelistirici"])
             self.cmbPlatform.setCurrentText(oyun["platform"])
             self.spnSure.setValue(oyun["sure"])
-            self.cmbTur.setCurrentText(oyun["tur"])
+            tur_sec(self.cmbTur, oyun["tur"])
             self.spnPuan.setValue(oyun["puan"])
 
     def verileri_al(self):
@@ -162,7 +159,7 @@ class OyunEkrani(OrtakMenu, QWidget):
         self.btnEkle.clicked.connect(self.oyun_ekle)
         self.txtArama.textChanged.connect(self.filtrele)
         self.cmbDurum.currentTextChanged.connect(self.filtrele)
-        self.tblOyunlar.cellDoubleClicked.connect(self.oyun_duzenle_secili)
+        self.tblOyunlar.cellDoubleClicked.connect(lambda _r, _c: self.oyun_duzenle_secili())
 
         self.tabloyu_yenile()
 
@@ -255,18 +252,18 @@ class OyunEkrani(OrtakMenu, QWidget):
 
             # Her satırdaki kalp, kalem ve çöp kutusu doğrudan ilgili oyunda işlem yapar.
             kalp = self.aksiyon_butonu(
-                "♥" if oyun.get("favori", False) else "♡",
-                "Favorilerden çıkar" if oyun.get("favori", False) else "Favorilere ekle",
-                "#B8323E" if oyun.get("favori", False) else "#8E7E81", "#FCEEF3",
-                partial(self.favori_degistir, oyun)
+                "♥" if oyun["favori"] else "♡",
+                "Favorilerden çıkar" if oyun["favori"] else "Favorilere ekle",
+                "#B8323E" if oyun["favori"] else "#8E7E81", "#FCEEF3",
+                lambda checked=False, o=oyun: self.favori_degistir(o)
             )
             kalem = self.aksiyon_butonu(
                 "✎", "Oyunu düzenle", "#B8323E", "#F8E7E8",
-                partial(self.oyun_duzenle, oyun)
+                lambda checked=False, o=oyun: self.oyun_duzenle(o)
             )
             cop = self.aksiyon_butonu(
                 "🗑", "Oyunu sil", "#B8323E", "#FCEDEF",
-                partial(self.oyun_sil, oyun)
+                lambda checked=False, o=oyun: self.oyun_sil(o)
             )
             self.tblOyunlar.setCellWidget(row, 0, kalp)
             self.tblOyunlar.setCellWidget(row, 1, kalem)
@@ -349,7 +346,7 @@ class OyunEkrani(OrtakMenu, QWidget):
         if oyun not in self.oyunlar:
             return
         self.veritabanina_yaz(oyun_kayitlari.update_one, {"_id": oyun["_id"]},
-                              {"$set": {"favori": not oyun.get("favori", False)}})
+                              {"$set": {"favori": not oyun["favori"]}})
 
     def istatistikleri_guncelle(self):
         toplam = len(self.oyunlar)
