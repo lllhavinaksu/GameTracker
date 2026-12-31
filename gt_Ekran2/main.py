@@ -169,8 +169,9 @@ class OyunEkrani(OrtakMenu, QWidget):
             header.setSectionResizeMode(col, QHeaderView.Fixed)
             self.tblOyunlar.setColumnWidth(col, 38)
         header.setSectionResizeMode(2, QHeaderView.Stretch)
-        for col in range(3, 9):
-            header.setSectionResizeMode(col, QHeaderView.ResizeToContents)
+        for col, genislik in ((3, 125), (4, 175), (5, 115), (6, 86), (7, 120), (8, 78)):
+            header.setSectionResizeMode(col, QHeaderView.Fixed)
+            self.tblOyunlar.setColumnWidth(col, genislik)
         self.tblOyunlar.verticalHeader().setVisible(False)
         self.tblOyunlar.verticalHeader().setDefaultSectionSize(48)
 
@@ -304,6 +305,7 @@ class OyunEkrani(OrtakMenu, QWidget):
                 self.tblOyunlar.setItem(row, col, item)
 
             # Her satırdaki kalp, kalem ve çöp kutusu doğrudan ilgili oyunda işlem yapar.
+            # o=oyun yazılmasının sebebi, döngüdeki o anki oyunu butona sabitlemektir.
             kalp = self.aksiyon_butonu(
                 "♥" if favori else "♡",
                 "Favorilerden çıkar" if favori else "Favorilere ekle",
