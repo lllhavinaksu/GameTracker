@@ -28,7 +28,12 @@ KOYU_TEMA = """
 QWidget { color: #EFE6E8; }
 QMainWindow, QWidget#centralwidget, QScrollArea, QWidget#content, QMessageBox { background: #1F1A1B; }
 QFrame#appHeader, QFrame[kart="true"] { background: #2B2426; border-color: #44383B; }
-QLabel#appBrand, QLabel#pageTitle { color: #F0A5AE; }
+QFrame#totalCard { border-top: 4px solid #B8323E; }
+QFrame#completedCard { border-top: 4px solid #2E8B57; }
+QFrame#hoursCard { border-top: 4px solid #2F6FAE; }
+QFrame#scoreCard { border-top: 4px solid #C98400; }
+QLabel#appBrand, QLabel#pageTitle, QLabel#statusTitle, QLabel#genreTitle, QLabel#hoursTitle, QLabel#platformTitle { color: #F0A5AE; }
+QLabel#totalCaption, QLabel#completedCaption, QLabel#hoursCaption, QLabel#scoreCaption { color: #CBBAC0; }
 QProgressBar { background: #3A2F32; }
 QMessageBox QPushButton { background: #3A2F32; color: #EFE6E8; }
 """
@@ -66,7 +71,7 @@ class StatisticsWindow(OrtakMenu, QMainWindow):
         biten = sum(o.get("durum") == "Tamamlandı" for o in oyunlar)
         puanlar = [o["puan"] for o in oyunlar if o.get("puan")]  # 0 = puan yok
         self.totalValue.setText(str(toplam))
-        self.completedValue.setText(f"{biten}  (%{round(100 * biten / toplam) if toplam else 0})")
+        self.completedValue.setText(str(biten))
         self.hoursValue.setText(f'{sum(o.get("sure", 0) for o in oyunlar)} sa')
         self.scoreValue.setText(f"★ {sum(puanlar) / len(puanlar):.1f}" if puanlar else "—")
 

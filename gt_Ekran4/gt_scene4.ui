@@ -66,6 +66,11 @@ QLabel#totalValue { color: #B8323E; }
 QLabel#completedValue { color: #2E8B57; }
 QLabel#hoursValue { color: #2F6FAE; }
 QLabel#scoreValue { color: #C98400; }
+QLabel#totalCaption, QLabel#completedCaption, QLabel#hoursCaption, QLabel#scoreCaption {
+    color: #76636A;
+    font-size: 13px;
+    font-weight: 600;
+}
 QLabel#statusTitle, QLabel#genreTitle, QLabel#hoursTitle, QLabel#platformTitle { font-family: "Bahnschrift", "Segoe UI"; font-size: 18px; font-weight: 700; color: #7A1F2B; }
 QProgressBar { background: #F1ECEE; border: none; border-radius: 6px; max-height: 12px; }
 QProgressBar::chunk { border-radius: 6px; }
@@ -185,22 +190,22 @@ QProgressBar#platformBar1::chunk, QProgressBar#platformBar2::chunk, QProgressBar
     </item>
     <item><widget class="QScrollArea" name="scrollArea"><property name="widgetResizable"><bool>true</bool></property><widget class="QWidget" name="content"><layout class="QVBoxLayout" name="contentLayout"><property name="spacing"><number>12</number></property><property name="leftMargin"><number>20</number></property><property name="topMargin"><number>20</number></property><property name="rightMargin"><number>20</number></property><property name="bottomMargin"><number>20</number></property>
 <item><widget class="QLabel" name="pageTitle"><property name="text"><string>İSTATİSTİKLER</string></property></widget></item>
-<item><layout class="QHBoxLayout" name="statsLayout"><property name="spacing"><number>12</number></property>
-<item><widget class="QFrame" name="totalCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="totalLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>12</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>12</number></property><property name="bottomMargin"><number>12</number></property>
+<item><layout class="QHBoxLayout" name="statsLayout"><property name="spacing"><number>14</number></property>
+<item><widget class="QFrame" name="totalCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="totalLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>14</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>14</number></property>
 <item><widget class="QLabel" name="totalValue"><property name="text"><string>0</string></property></widget></item>
-<item><widget class="QLabel" name="totalCaption"><property name="text"><string>Toplam oyun</string></property></widget></item>
+<item><widget class="QLabel" name="totalCaption"><property name="text"><string>🎮  Toplam oyun</string></property></widget></item>
 </layout></widget></item>
-<item><widget class="QFrame" name="completedCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="completedLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>12</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>12</number></property><property name="bottomMargin"><number>12</number></property>
+<item><widget class="QFrame" name="completedCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="completedLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>14</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>14</number></property>
 <item><widget class="QLabel" name="completedValue"><property name="text"><string>0</string></property></widget></item>
-<item><widget class="QLabel" name="completedCaption"><property name="text"><string>Tamamlanan</string></property></widget></item>
+<item><widget class="QLabel" name="completedCaption"><property name="text"><string>🏆  Tamamlanan</string></property></widget></item>
 </layout></widget></item>
-<item><widget class="QFrame" name="hoursCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="hoursLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>12</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>12</number></property><property name="bottomMargin"><number>12</number></property>
-<item><widget class="QLabel" name="hoursValue"><property name="text"><string>0</string></property></widget></item>
-<item><widget class="QLabel" name="hoursCaption"><property name="text"><string>Toplam oynama süresi</string></property></widget></item>
+<item><widget class="QFrame" name="hoursCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="hoursLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>14</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>14</number></property>
+<item><widget class="QLabel" name="hoursValue"><property name="text"><string>0 sa</string></property></widget></item>
+<item><widget class="QLabel" name="hoursCaption"><property name="text"><string>⏱  Toplam süre</string></property></widget></item>
 </layout></widget></item>
-<item><widget class="QFrame" name="scoreCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="scoreLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>12</number></property><property name="topMargin"><number>12</number></property><property name="rightMargin"><number>12</number></property><property name="bottomMargin"><number>12</number></property>
-<item><widget class="QLabel" name="scoreValue"><property name="text"><string>0</string></property></widget></item>
-<item><widget class="QLabel" name="scoreCaption"><property name="text"><string>Ortalama puan</string></property></widget></item>
+<item><widget class="QFrame" name="scoreCard"><property name="kart" stdset="0"><bool>true</bool></property><layout class="QVBoxLayout" name="scoreLayout"><property name="spacing"><number>2</number></property><property name="leftMargin"><number>16</number></property><property name="topMargin"><number>14</number></property><property name="rightMargin"><number>16</number></property><property name="bottomMargin"><number>14</number></property>
+<item><widget class="QLabel" name="scoreValue"><property name="text"><string>—</string></property></widget></item>
+<item><widget class="QLabel" name="scoreCaption"><property name="text"><string>★  Ortalama puan</string></property></widget></item>
 </layout></widget></item>
 </layout></item>
 <item><layout class="QGridLayout" name="chartsLayout"><property name="spacing"><number>12</number></property>
