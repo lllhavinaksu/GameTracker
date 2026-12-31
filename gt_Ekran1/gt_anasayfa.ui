@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1120</width>
-    <height>700</height>
+    <width>1180</width>
+    <height>760</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,110 +16,166 @@
   <property name="styleSheet">
    <string>
 QWidget { font-family: &quot;Segoe UI&quot;; font-size: 14px; color: #382D30; }
-#centralwidget { background: #F8F5F5; }
+#centralwidget, #scroll_icerik, #w_icerik { background: #F6F2F3; border: none; }
 #frame_header { background: #FFFFFF; border-bottom: 1px solid #E9DDE0; }
-#lbl_header { font-size: 21px; font-weight: 750; color: #7A1F2B; }
-#lbl_hava { background: #F8EDEF; color: #735E62; border: 1px solid #F0E2E4; border-radius: 16px; padding: 7px 16px; }
+#lbl_header { font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;; font-size: 22px; font-weight: 700; color: #7A1F2B; }
+#lbl_hava { background: #F8EDEF; color: #735E62; border: 1px solid #F0E2E4; border-radius: 16px; padding: 7px 16px; font-weight: 600; }
 #btn_menu { background: #F8E7E8; color: #A52C38; border: none; border-radius: 9px; font-size: 18px; padding: 6px 12px; }
 #btn_menu:hover { background: #F2D3D6; }
 #frame_menu { background: #7A1F2B; }
 #frame_menu QPushButton { background: transparent; color: #FFF7F7; border: none; border-radius: 8px; padding: 10px; text-align: left; font-weight: 600; }
 #frame_menu QPushButton:hover { background: #A52C38; }
 #frame_menu QPushButton:disabled { background: #B8323E; color: #FFFFFF; font-weight: 700; }
-#lbl_eyebrow { color: #A52C38; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-#lbl_sayfa_baslik { color: #382D30; font-size: 26px; font-weight: 750; }
-#lbl_sayfa_alt { color: #827579; font-size: 13px; }
-#stat_toplam, #stat_biten, #card_son, #card_enler, #card_istatistik, #card_oneri { background: #FFFFFF; border: 1px solid #E9DDE0; border-radius: 14px; }
-#stat_toplam, #stat_biten { border-top: 3px solid #B8323E; }
-#lbl_toplam, #lbl_tamamlanan { font-size: 34px; font-weight: 750; color: #B8323E; }
-#stat_toplam_yazi, #stat_biten_yazi { color: #76636A; font-size: 13px; font-weight: 600; }
-#lbl_alt, #lbl_grafik, #lbl_oneriler, #lbl_son_eklenen { color: #76636A; }
-#lbl_en_cok_oynanan, #lbl_en_cok_favlanan, #lbl_begenilenler { color: #514449; }
-#lbl_enler_baslik, #lbl_istatistik_baslik, #lbl_oneri_baslik, #lbl_son_baslik { font-size: 16px; font-weight: 700; color: #7A1F2B; }
+
+/* Hero banner */
+#hero_card {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #6E1824, stop:0.55 #A52C38, stop:1 #C94555);
+    border-radius: 16px;
+    border: none;
+}
+#lbl_sayfa_baslik {
+    color: #FFFFFF;
+    font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;;
+    font-size: 32px;
+    font-weight: 700;
+}
+#lbl_sayfa_alt { color: #FCE8EB; font-size: 14px; }
+#lbl_tamamlama_yazi { color: #FFE4E8; font-size: 12px; font-weight: 600; }
+#bar_tamamlama { background: rgba(255, 255, 255, 0.22); border: none; border-radius: 5px; max-height: 10px; min-height: 10px; }
+#bar_tamamlama::chunk { background: #FFD166; border-radius: 5px; }
+#btn_hero_ekle {
+    background: #FFFFFF;
+    color: #7A1F2B;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 700;
+}
+#btn_hero_ekle:hover { background: #FFF0F2; }
+
+/* Üstteki 4 renkli KPI kartı */
+#stat_toplam, #stat_biten, #stat_saat, #stat_puan {
+    background: #FFFFFF;
+    border: 1px solid #E9DDE0;
+    border-radius: 14px;
+}
+#stat_toplam { border-top: 4px solid #B8323E; }
+#stat_biten { border-top: 4px solid #2E8B57; }
+#stat_saat { border-top: 4px solid #2F6FAE; }
+#stat_puan { border-top: 4px solid #C98400; }
+#lbl_toplam, #lbl_tamamlanan, #lbl_saat, #lbl_puan {
+    font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;;
+    font-size: 32px;
+    font-weight: 700;
+}
+#lbl_toplam { color: #B8323E; }
+#lbl_tamamlanan { color: #2E8B57; }
+#lbl_saat { color: #2F6FAE; }
+#lbl_puan { color: #C98400; }
+#stat_toplam_yazi, #stat_biten_yazi, #stat_saat_yazi, #stat_puan_yazi {
+    color: #76636A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* İçerik kartları */
+#card_oynaniyor, #card_enler, #card_istatistik, #card_oneri {
+    background: #FFFFFF;
+    border: 1px solid #E9DDE0;
+    border-radius: 14px;
+}
+#lbl_oynaniyor_baslik, #lbl_enler_baslik, #lbl_istatistik_baslik, #lbl_oneri_baslik {
+    font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;;
+    font-size: 18px;
+    font-weight: 700;
+    color: #7A1F2B;
+}
+#lbl_oynaniyor_bos, #lbl_oneriler { color: #6E5C61; }
+#lbl_en_cok_oynanan { background: #E9F2FB; color: #1F5680; border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+#lbl_en_cok_favlanan { background: #FBEBEF; color: #8C2332; border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+#lbl_begenilenler { background: #FFF4DC; color: #8A5A00; border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+#lbl_son_eklenen { background: #EFEAFD; color: #4B3A8C; border-radius: 8px; padding: 8px 10px; font-weight: 600; }
+#lbl_favori_tur {
+    background: #F8EDEF;
+    color: #7A1F2B;
+    border: 1px solid #E6B8BE;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+#btn_rastgele {
+    background: #FFF4DC;
+    color: #8A5A00;
+    border: 1px solid #F2D79A;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 700;
+}
+#btn_rastgele:hover { background: #FFEAC0; }
+
+/* Durum ilerleme çubukları */
+QProgressBar { background: #F1ECEE; border: none; border-radius: 6px; max-height: 12px; min-height: 12px; }
+QProgressBar::chunk { border-radius: 6px; }
+#bar_oynaniyor::chunk { background: #4A90C8; }
+#bar_tamamlandi::chunk { background: #4FA57A; }
+#bar_istek::chunk { background: #E3A52F; }
+#bar_beklemede::chunk { background: #8B6FD0; }
+
+/* Mini oyun satırları */
+QFrame[miniKart=&quot;true&quot;] { background: #FBF8F8; border: 1px solid #EFE4E6; border-radius: 10px; }
+QLabel[kapakRozet=&quot;true&quot;] {
+    background: #7A1F2B;
+    color: #FFFFFF;
+    border-radius: 7px;
+    font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;;
+    font-size: 16px;
+    font-weight: 700;
+}
+QLabel[oyunAd=&quot;true&quot;] { color: #382D30; font-weight: 700; font-size: 14px; }
+QLabel[oyunAlt=&quot;true&quot;] { color: #7E6B70; font-size: 12px; }
+
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
+QScrollBar::handle:vertical { background: #DDBFC3; border-radius: 5px; min-height: 25px; }
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
 </string>
   </property>
   <widget class="QWidget" name="centralwidget">
    <layout class="QVBoxLayout" name="lay_ana">
-    <property name="spacing">
-     <number>0</number>
-    </property>
-    <property name="leftMargin">
-     <number>0</number>
-    </property>
-    <property name="topMargin">
-     <number>0</number>
-    </property>
-    <property name="rightMargin">
-     <number>0</number>
-    </property>
-    <property name="bottomMargin">
-     <number>0</number>
-    </property>
+    <property name="spacing"><number>0</number></property>
+    <property name="leftMargin"><number>0</number></property>
+    <property name="topMargin"><number>0</number></property>
+    <property name="rightMargin"><number>0</number></property>
+    <property name="bottomMargin"><number>0</number></property>
     <item>
      <widget class="QFrame" name="frame_header">
-      <property name="minimumSize">
-       <size>
-        <width>0</width>
-        <height>68</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>16777215</width>
-        <height>68</height>
-       </size>
-      </property>
+      <property name="minimumSize"><size><width>0</width><height>68</height></size></property>
+      <property name="maximumSize"><size><width>16777215</width><height>68</height></size></property>
       <layout class="QHBoxLayout" name="lay_frame_header">
-       <property name="spacing">
-        <number>14</number>
-       </property>
-       <property name="leftMargin">
-        <number>12</number>
-       </property>
-       <property name="topMargin">
-        <number>12</number>
-       </property>
-       <property name="rightMargin">
-        <number>12</number>
-       </property>
-       <property name="bottomMargin">
-        <number>12</number>
-       </property>
+       <property name="spacing"><number>14</number></property>
+       <property name="leftMargin"><number>12</number></property>
+       <property name="topMargin"><number>12</number></property>
+       <property name="rightMargin"><number>12</number></property>
+       <property name="bottomMargin"><number>12</number></property>
        <item>
         <widget class="QPushButton" name="btn_menu">
-         <property name="text">
-          <string>☰</string>
-         </property>
+         <property name="text"><string>☰</string></property>
         </widget>
        </item>
        <item>
         <widget class="QLabel" name="lbl_header">
-         <property name="text">
-          <string>🎮 Game Tracker</string>
-         </property>
+         <property name="text"><string>🎮 Game Tracker</string></property>
         </widget>
        </item>
        <item>
         <spacer name="sp_h">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Expanding</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>0</width>
-           <height>20</height>
-          </size>
-         </property>
+         <property name="orientation"><enum>Qt::Horizontal</enum></property>
+         <property name="sizeHint" stdset="0"><size><width>0</width><height>20</height></size></property>
         </spacer>
        </item>
        <item>
         <widget class="QLabel" name="lbl_hava">
-         <property name="text">
-          <string>Hava durumu yükleniyor...</string>
-         </property>
+         <property name="text"><string>Hava durumu yükleniyor...</string></property>
         </widget>
        </item>
       </layout>
@@ -127,587 +183,280 @@ QWidget { font-family: &quot;Segoe UI&quot;; font-size: 14px; color: #382D30; }
     </item>
     <item>
      <layout class="QHBoxLayout" name="lay_govde">
-      <property name="spacing">
-       <number>0</number>
-      </property>
-      <property name="leftMargin">
-       <number>0</number>
-      </property>
-      <property name="topMargin">
-       <number>0</number>
-      </property>
-      <property name="rightMargin">
-       <number>0</number>
-      </property>
-      <property name="bottomMargin">
-       <number>0</number>
-      </property>
+      <property name="spacing"><number>0</number></property>
       <item>
        <widget class="QFrame" name="frame_menu">
-        <property name="minimumSize">
-         <size>
-          <width>210</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>210</width>
-          <height>16777215</height>
-         </size>
-        </property>
+        <property name="minimumSize"><size><width>210</width><height>0</height></size></property>
+        <property name="maximumSize"><size><width>210</width><height>16777215</height></size></property>
         <layout class="QVBoxLayout" name="lay_frame_menu">
-         <property name="spacing">
-          <number>8</number>
-         </property>
-         <property name="leftMargin">
-          <number>14</number>
-         </property>
-         <property name="topMargin">
-          <number>14</number>
-         </property>
-         <property name="rightMargin">
-          <number>14</number>
-         </property>
-         <property name="bottomMargin">
-          <number>14</number>
-         </property>
-         <item>
-          <widget class="QPushButton" name="btn_anasayfa">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="text">
-            <string>🏠  Ana sayfa</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_kutuphane">
-           <property name="text">
-            <string>📚  Kütüphane</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_oyun_ekle">
-           <property name="text">
-            <string>➕  Yeni oyun ekle</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_oyun_takip">
-           <property name="text">
-            <string>🎯  Oyun takip</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_istatistik">
-           <property name="text">
-            <string>📊  İstatistikler</string>
-           </property>
-          </widget>
-         </item>
+         <property name="spacing"><number>8</number></property>
+         <property name="leftMargin"><number>14</number></property>
+         <property name="topMargin"><number>14</number></property>
+         <property name="rightMargin"><number>14</number></property>
+         <property name="bottomMargin"><number>14</number></property>
+         <item><widget class="QPushButton" name="btn_anasayfa"><property name="enabled"><bool>false</bool></property><property name="text"><string>🏠  Ana sayfa</string></property></widget></item>
+         <item><widget class="QPushButton" name="btn_kutuphane"><property name="text"><string>📚  Kütüphane</string></property></widget></item>
+         <item><widget class="QPushButton" name="btn_oyun_takip"><property name="text"><string>🎯  Oyun takip</string></property></widget></item>
+         <item><widget class="QPushButton" name="btn_istatistik"><property name="text"><string>📊  İstatistikler</string></property></widget></item>
          <item>
           <spacer name="sp_menu">
-           <property name="orientation">
-            <enum>Qt::Vertical</enum>
-           </property>
-           <property name="sizeType">
-            <enum>QSizePolicy::Expanding</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>0</width>
-             <height>0</height>
-            </size>
-           </property>
+           <property name="orientation"><enum>Qt::Vertical</enum></property>
+           <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
           </spacer>
          </item>
-         <item>
-          <widget class="QPushButton" name="btn_profil">
-           <property name="text">
-            <string>👤  Profil</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_tema">
-           <property name="text">
-            <string>🌙  Koyu mod</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_oturum_kapat">
-           <property name="text">
-            <string>🔓  Oturumu kapat</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="btn_cikis">
-           <property name="text">
-            <string>⏻  Çıkış</string>
-           </property>
-          </widget>
-         </item>
+         <item><widget class="QPushButton" name="btn_profil"><property name="text"><string>👤  Profil</string></property></widget></item>
+         <item><widget class="QPushButton" name="btn_tema"><property name="text"><string>🌙  Koyu mod</string></property></widget></item>
+         <item><widget class="QPushButton" name="btn_oturum_kapat"><property name="text"><string>↪  Oturumu kapat</string></property></widget></item>
+         <item><widget class="QPushButton" name="btn_cikis"><property name="text"><string>⏻  Çıkış</string></property></widget></item>
         </layout>
        </widget>
       </item>
       <item>
-       <layout class="QVBoxLayout" name="lay_icerik">
-        <property name="spacing">
-         <number>18</number>
-        </property>
-        <property name="leftMargin">
-         <number>24</number>
-        </property>
-        <property name="topMargin">
-         <number>24</number>
-        </property>
-        <property name="rightMargin">
-         <number>24</number>
-        </property>
-        <property name="bottomMargin">
-         <number>24</number>
-        </property>
-        <item>
-         <layout class="QVBoxLayout" name="lay_sayfa_baslik">
-          <property name="spacing">
-           <number>3</number>
-          </property>
-          <property name="leftMargin">
-           <number>0</number>
-          </property>
-          <property name="topMargin">
-           <number>0</number>
-          </property>
-          <property name="rightMargin">
-           <number>0</number>
-          </property>
-          <property name="bottomMargin">
-           <number>0</number>
-          </property>
+       <widget class="QScrollArea" name="scroll_icerik">
+        <property name="widgetResizable"><bool>true</bool></property>
+        <widget class="QWidget" name="w_icerik">
+         <layout class="QVBoxLayout" name="lay_icerik">
+          <property name="spacing"><number>16</number></property>
+          <property name="leftMargin"><number>22</number></property>
+          <property name="topMargin"><number>20</number></property>
+          <property name="rightMargin"><number>22</number></property>
+          <property name="bottomMargin"><number>20</number></property>
+
+          <!-- Hero Banner -->
           <item>
-           <widget class="QLabel" name="lbl_eyebrow">
-            <property name="text">
-             <string/>
-            </property>
+           <widget class="QFrame" name="hero_card">
+            <property name="minimumSize"><size><width>0</width><height>126</height></size></property>
+            <layout class="QHBoxLayout" name="lay_hero">
+             <property name="spacing"><number>18</number></property>
+             <property name="leftMargin"><number>24</number></property>
+             <property name="topMargin"><number>18</number></property>
+             <property name="rightMargin"><number>24</number></property>
+             <property name="bottomMargin"><number>18</number></property>
+             <item>
+              <layout class="QVBoxLayout" name="lay_hero_sol">
+               <property name="spacing"><number>6</number></property>
+               <item><widget class="QLabel" name="lbl_sayfa_baslik"><property name="text"><string>Hoş geldin!</string></property></widget></item>
+               <item><widget class="QLabel" name="lbl_sayfa_alt"><property name="text"><string>0 oyun  •  0 saat gameplay</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               <item>
+                <layout class="QHBoxLayout" name="lay_hero_prog">
+                 <property name="spacing"><number>10</number></property>
+                 <item>
+                  <widget class="QProgressBar" name="bar_tamamlama">
+                   <property name="maximumSize"><size><width>260</width><height>10</height></size></property>
+                   <property name="value"><number>0</number></property>
+                   <property name="textVisible"><bool>false</bool></property>
+                  </widget>
+                 </item>
+                 <item><widget class="QLabel" name="lbl_tamamlama_yazi"><property name="text"><string>%0 tamamlandı</string></property></widget></item>
+                 <item>
+                  <spacer name="sp_hero_prog">
+                   <property name="orientation"><enum>Qt::Horizontal</enum></property>
+                   <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+                  </spacer>
+                 </item>
+                </layout>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QPushButton" name="btn_hero_ekle">
+               <property name="text"><string>＋  Yeni oyun ekle</string></property>
+              </widget>
+             </item>
+            </layout>
            </widget>
           </item>
+
+          <!-- 4 Renkli KPI Kartı -->
           <item>
-           <widget class="QLabel" name="lbl_sayfa_baslik">
-            <property name="text">
-             <string>ANASAYFA</string>
-            </property>
-           </widget>
+           <layout class="QHBoxLayout" name="lay_ust">
+            <property name="spacing"><number>14</number></property>
+            <item>
+             <widget class="QFrame" name="stat_toplam">
+              <layout class="QVBoxLayout" name="lay_stat_toplam">
+               <property name="spacing"><number>2</number></property>
+               <property name="leftMargin"><number>16</number></property>
+               <property name="topMargin"><number>14</number></property>
+               <property name="rightMargin"><number>16</number></property>
+               <property name="bottomMargin"><number>14</number></property>
+               <item><widget class="QLabel" name="lbl_toplam"><property name="text"><string>0</string></property></widget></item>
+               <item><widget class="QLabel" name="stat_toplam_yazi"><property name="text"><string>🎮  Toplam oyun</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QFrame" name="stat_biten">
+              <layout class="QVBoxLayout" name="lay_stat_biten">
+               <property name="spacing"><number>2</number></property>
+               <property name="leftMargin"><number>16</number></property>
+               <property name="topMargin"><number>14</number></property>
+               <property name="rightMargin"><number>16</number></property>
+               <property name="bottomMargin"><number>14</number></property>
+               <item><widget class="QLabel" name="lbl_tamamlanan"><property name="text"><string>0</string></property></widget></item>
+               <item><widget class="QLabel" name="stat_biten_yazi"><property name="text"><string>🏆  Tamamlanan</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QFrame" name="stat_saat">
+              <layout class="QVBoxLayout" name="lay_stat_saat">
+               <property name="spacing"><number>2</number></property>
+               <property name="leftMargin"><number>16</number></property>
+               <property name="topMargin"><number>14</number></property>
+               <property name="rightMargin"><number>16</number></property>
+               <property name="bottomMargin"><number>14</number></property>
+               <item><widget class="QLabel" name="lbl_saat"><property name="text"><string>0 sa</string></property></widget></item>
+               <item><widget class="QLabel" name="stat_saat_yazi"><property name="text"><string>⏱  Toplam süre</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QFrame" name="stat_puan">
+              <layout class="QVBoxLayout" name="lay_stat_puan">
+               <property name="spacing"><number>2</number></property>
+               <property name="leftMargin"><number>16</number></property>
+               <property name="topMargin"><number>14</number></property>
+               <property name="rightMargin"><number>16</number></property>
+               <property name="bottomMargin"><number>14</number></property>
+               <item><widget class="QLabel" name="lbl_puan"><property name="text"><string>—</string></property></widget></item>
+               <item><widget class="QLabel" name="stat_puan_yazi"><property name="text"><string>★  Ortalama puan</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
           </item>
+
+          <!-- 2x2 Dengeli İçerik Izgarası -->
           <item>
-           <widget class="QLabel" name="lbl_sayfa_alt">
-            <property name="text">
-             <string/>
-            </property>
-           </widget>
+           <layout class="QGridLayout" name="lay_kartlar">
+            <property name="spacing"><number>14</number></property>
+
+            <!-- Şu An Oynanıyor -->
+            <item row="0" column="0">
+             <widget class="QFrame" name="card_oynaniyor">
+              <property name="minimumSize"><size><width>260</width><height>210</height></size></property>
+              <layout class="QVBoxLayout" name="lay_card_oynaniyor">
+               <property name="spacing"><number>10</number></property>
+               <property name="leftMargin"><number>18</number></property>
+               <property name="topMargin"><number>16</number></property>
+               <property name="rightMargin"><number>18</number></property>
+               <property name="bottomMargin"><number>16</number></property>
+               <item><widget class="QLabel" name="lbl_oynaniyor_baslik"><property name="text"><string>🔥 Şu An Oynanıyor</string></property></widget></item>
+               <item>
+                <layout class="QVBoxLayout" name="lay_oynaniyor_liste">
+                 <property name="spacing"><number>8</number></property>
+                 <item>
+                  <widget class="QLabel" name="lbl_oynaniyor_bos">
+                   <property name="text"><string>Şu anda oynadığın bir oyun yok. Oyun ekleyip durumunu &quot;Oynanıyor&quot; yapabilirsin!</string></property>
+                   <property name="wordWrap"><bool>true</bool></property>
+                  </widget>
+                 </item>
+                </layout>
+               </item>
+               <item>
+                <spacer name="sp_oynaniyor">
+                 <property name="orientation"><enum>Qt::Vertical</enum></property>
+                 <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+                </spacer>
+               </item>
+              </layout>
+             </widget>
+            </item>
+
+            <!-- En'ler -->
+            <item row="0" column="1">
+             <widget class="QFrame" name="card_enler">
+              <property name="minimumSize"><size><width>320</width><height>210</height></size></property>
+              <layout class="QVBoxLayout" name="lay_card_enler">
+               <property name="spacing"><number>10</number></property>
+               <property name="leftMargin"><number>18</number></property>
+               <property name="topMargin"><number>16</number></property>
+               <property name="rightMargin"><number>18</number></property>
+               <property name="bottomMargin"><number>16</number></property>
+               <item><widget class="QLabel" name="lbl_enler_baslik"><property name="text"><string>👑 En'ler</string></property></widget></item>
+               <item><widget class="QLabel" name="lbl_en_cok_oynanan"><property name="text"><string>⏱ En çok oynanan: -</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               <item><widget class="QLabel" name="lbl_en_cok_favlanan"><property name="text"><string>♥ Favoriler: -</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               <item><widget class="QLabel" name="lbl_begenilenler"><property name="text"><string>★ Beğenilenler: -</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               <item><widget class="QLabel" name="lbl_son_eklenen"><property name="text"><string>🕒 Son eklenen: -</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               <item>
+                <spacer name="sp_enler">
+                 <property name="orientation"><enum>Qt::Vertical</enum></property>
+                 <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+                </spacer>
+               </item>
+              </layout>
+             </widget>
+            </item>
+
+            <!-- Durum Dağılımı -->
+            <item row="1" column="0">
+             <widget class="QFrame" name="card_istatistik">
+              <property name="minimumSize"><size><width>260</width><height>210</height></size></property>
+              <layout class="QVBoxLayout" name="lay_card_istatistik">
+               <property name="spacing"><number>8</number></property>
+               <property name="leftMargin"><number>18</number></property>
+               <property name="topMargin"><number>16</number></property>
+               <property name="rightMargin"><number>18</number></property>
+               <property name="bottomMargin"><number>16</number></property>
+               <item><widget class="QLabel" name="lbl_istatistik_baslik"><property name="text"><string>📊 Durum Dağılımı</string></property></widget></item>
+
+               <item><widget class="QLabel" name="lbl_durum_oynaniyor"><property name="text"><string>Oynanıyor (0)</string></property></widget></item>
+               <item><widget class="QProgressBar" name="bar_oynaniyor"><property name="value"><number>0</number></property><property name="textVisible"><bool>false</bool></property></widget></item>
+
+               <item><widget class="QLabel" name="lbl_durum_tamamlandi"><property name="text"><string>Tamamlandı (0)</string></property></widget></item>
+               <item><widget class="QProgressBar" name="bar_tamamlandi"><property name="value"><number>0</number></property><property name="textVisible"><bool>false</bool></property></widget></item>
+
+               <item><widget class="QLabel" name="lbl_durum_istek"><property name="text"><string>İstek listesi (0)</string></property></widget></item>
+               <item><widget class="QProgressBar" name="bar_istek"><property name="value"><number>0</number></property><property name="textVisible"><bool>false</bool></property></widget></item>
+
+               <item><widget class="QLabel" name="lbl_durum_beklemede"><property name="text"><string>Beklemede (0)</string></property></widget></item>
+               <item><widget class="QProgressBar" name="bar_beklemede"><property name="value"><number>0</number></property><property name="textVisible"><bool>false</bool></property></widget></item>
+
+               <item>
+                <spacer name="sp_istatistik">
+                 <property name="orientation"><enum>Qt::Vertical</enum></property>
+                 <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+                </spacer>
+               </item>
+              </layout>
+             </widget>
+            </item>
+
+            <!-- Sırada Ne Oynasan? + Rastgele Seç -->
+            <item row="1" column="1">
+             <widget class="QFrame" name="card_oneri">
+              <property name="minimumSize"><size><width>320</width><height>210</height></size></property>
+              <layout class="QVBoxLayout" name="lay_card_oneri">
+               <property name="spacing"><number>12</number></property>
+               <property name="leftMargin"><number>18</number></property>
+               <property name="topMargin"><number>16</number></property>
+               <property name="rightMargin"><number>18</number></property>
+               <property name="bottomMargin"><number>16</number></property>
+               <item><widget class="QLabel" name="lbl_oneri_baslik"><property name="text"><string>✨ Sırada Ne Oynasan?</string></property></widget></item>
+               <item><widget class="QLabel" name="lbl_oneriler"><property name="text"><string>Beğendiğin türlere göre istek listenden öneriler burada görünecek.</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+               <item><widget class="QLabel" name="lbl_favori_tur"><property name="text"><string>🎯 Favori türün: Henüz belirlenmedi</string></property></widget></item>
+               <item>
+                <spacer name="sp_oneri">
+                 <property name="orientation"><enum>Qt::Vertical</enum></property>
+                 <property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property>
+                </spacer>
+               </item>
+               <item><widget class="QPushButton" name="btn_rastgele"><property name="text"><string>🎲  Rastgele Oyun Seç</string></property></widget></item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </item>
+
+          <item>
+           <spacer name="sp_sayfa_alt">
+            <property name="orientation"><enum>Qt::Vertical</enum></property>
+            <property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property>
+           </spacer>
           </item>
          </layout>
-        </item>
-        <item>
-         <layout class="QHBoxLayout" name="lay_ust">
-          <property name="spacing">
-           <number>18</number>
-          </property>
-          <property name="leftMargin">
-           <number>0</number>
-          </property>
-          <property name="topMargin">
-           <number>0</number>
-          </property>
-          <property name="rightMargin">
-           <number>0</number>
-          </property>
-          <property name="bottomMargin">
-           <number>0</number>
-          </property>
-          <item>
-           <widget class="QFrame" name="stat_toplam">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>110</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>120</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="lay_stat_toplam">
-             <property name="spacing">
-              <number>2</number>
-             </property>
-             <property name="leftMargin">
-              <number>16</number>
-             </property>
-             <property name="topMargin">
-              <number>16</number>
-             </property>
-             <property name="rightMargin">
-              <number>16</number>
-             </property>
-             <property name="bottomMargin">
-              <number>16</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lbl_toplam">
-               <property name="text">
-                <string>0</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="stat_toplam_yazi">
-               <property name="text">
-                <string>Toplam oyun</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
-           <widget class="QFrame" name="stat_biten">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>110</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>120</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="lay_stat_biten">
-             <property name="spacing">
-              <number>2</number>
-             </property>
-             <property name="leftMargin">
-              <number>16</number>
-             </property>
-             <property name="topMargin">
-              <number>16</number>
-             </property>
-             <property name="rightMargin">
-              <number>16</number>
-             </property>
-             <property name="bottomMargin">
-              <number>16</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lbl_tamamlanan">
-               <property name="text">
-                <string>0</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="stat_biten_yazi">
-               <property name="text">
-                <string>Tamamlanan</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
-           <widget class="QFrame" name="card_son">
-            <property name="minimumSize">
-             <size>
-              <width>0</width>
-              <height>110</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>120</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="lay_card_son">
-             <property name="spacing">
-              <number>6</number>
-             </property>
-             <property name="leftMargin">
-              <number>16</number>
-             </property>
-             <property name="topMargin">
-              <number>16</number>
-             </property>
-             <property name="rightMargin">
-              <number>16</number>
-             </property>
-             <property name="bottomMargin">
-              <number>16</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lbl_son_baslik">
-               <property name="text">
-                <string>🕒 Son eklenen</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_son_eklenen">
-               <property name="text">
-                <string>Henüz oyun yok.
-Menüden ilk oyununu ekle!</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <layout class="QHBoxLayout" name="lay_kartlar">
-          <property name="spacing">
-           <number>18</number>
-          </property>
-          <property name="leftMargin">
-           <number>0</number>
-          </property>
-          <property name="topMargin">
-           <number>0</number>
-          </property>
-          <property name="rightMargin">
-           <number>0</number>
-          </property>
-          <property name="bottomMargin">
-           <number>0</number>
-          </property>
-          <item>
-           <widget class="QFrame" name="card_enler">
-            <property name="minimumSize">
-             <size>
-              <width>240</width>
-              <height>250</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="lay_card_enler">
-             <property name="spacing">
-              <number>14</number>
-             </property>
-             <property name="leftMargin">
-              <number>20</number>
-             </property>
-             <property name="topMargin">
-              <number>20</number>
-             </property>
-             <property name="rightMargin">
-              <number>20</number>
-             </property>
-             <property name="bottomMargin">
-              <number>20</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lbl_enler_baslik">
-               <property name="text">
-                <string>👑 En'ler</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_alt">
-               <property name="text">
-                <string>Tekrar oynamalısın!</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_en_cok_oynanan">
-               <property name="text">
-                <string>En çok oynanan: -</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_en_cok_favlanan">
-               <property name="text">
-                <string>En çok favorilenen: -</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_begenilenler">
-               <property name="text">
-                <string>Beğenilenler: -</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="sp_enler">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Expanding</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>0</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
-           <widget class="QFrame" name="card_istatistik">
-            <property name="minimumSize">
-             <size>
-              <width>240</width>
-              <height>250</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="lay_card_istatistik">
-             <property name="spacing">
-              <number>14</number>
-             </property>
-             <property name="leftMargin">
-              <number>20</number>
-             </property>
-             <property name="topMargin">
-              <number>20</number>
-             </property>
-             <property name="rightMargin">
-              <number>20</number>
-             </property>
-             <property name="bottomMargin">
-              <number>20</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lbl_istatistik_baslik">
-               <property name="text">
-                <string>📊 İstatistikler</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_grafik">
-               <property name="text">
-                <string>Oyun ekledikçe grafiğin burada oluşacak.</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="sp_istatistik">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Expanding</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>0</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
-           <widget class="QFrame" name="card_oneri">
-            <property name="minimumSize">
-             <size>
-              <width>240</width>
-              <height>250</height>
-             </size>
-            </property>
-            <layout class="QVBoxLayout" name="lay_card_oneri">
-             <property name="spacing">
-              <number>14</number>
-             </property>
-             <property name="leftMargin">
-              <number>20</number>
-             </property>
-             <property name="topMargin">
-              <number>20</number>
-             </property>
-             <property name="rightMargin">
-              <number>20</number>
-             </property>
-             <property name="bottomMargin">
-              <number>20</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lbl_oneri_baslik">
-               <property name="text">
-                <string>✨ Öneriler</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lbl_oneriler">
-               <property name="text">
-                <string>Beğendiğin türlere göre wishlist'inden öneriler burada görünecek.</string>
-               </property>
-               <property name="wordWrap">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <spacer name="sp_oneri">
-               <property name="orientation">
-                <enum>Qt::Vertical</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Expanding</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>0</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-          </item>
-         </layout>
-        </item>
-       </layout>
+        </widget>
+       </widget>
       </item>
      </layout>
     </item>
