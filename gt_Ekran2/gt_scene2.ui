@@ -17,42 +17,39 @@
    </size>
   </property>
   <property name="windowTitle">
-   <string>GameTracker | Oyun Koleksiyonum</string>
+   <string>Game Tracker | Oyun Takibi</string>
   </property>
   <property name="styleSheet">
    <string notr="true">
-QWidget#Ekran2 { background-color: #F8F5F5; color: #382D30; font-family: &quot;Segoe UI&quot;; font-size: 13px; }
-QLabel#lblBaslik { color: #7A1F2B; font-size: 30px; font-weight: 800; }
-QLabel#lblAltBaslik { color: #827579; font-size: 9pt; padding-top: 2px; }
-QLabel#lblBolum { color: #382D30; font-size: 15px; font-weight: 700; }
-QLabel#lblToplam, QLabel#lblTamamlanan, QLabel#lblOynanan { background: #FFFFFF; border: 1px solid #E9DDE0; border-radius: 14px; padding: 13px 15px; color: #76636A; font-size: 13px; font-weight: 600; }
-QLineEdit, QComboBox { background: #FFFFFF; border: 1px solid #E7DDE0; border-radius: 8px; padding: 9px 11px; color: #382D30; selection-background-color: #B8323E; min-height: 20px; }
-QLineEdit:focus, QComboBox:focus { border: 1px solid #B8323E; }
+QWidget#Ekran2 { background-color: #F6F2F3; color: #382D30; font-family: &quot;Segoe UI&quot;; font-size: 14px; }
+QLabel#lblBaslik { color: #7A1F2B; font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;; font-size: 30px; font-weight: 700; }
+QLabel#lblAltBaslik { color: #827579; font-size: 13px; padding-top: 2px; }
+QLabel#lblBolum { color: #382D30; font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;; font-size: 18px; font-weight: 700; }
+QLabel#lblToplam, QLabel#lblTamamlanan, QLabel#lblOynanan { background: #FFFFFF; border: 1px solid #E3DCE0; border-radius: 12px; padding: 12px 16px; color: #5B5260; font-size: 13px; font-weight: 700; }
+QLabel#lblToplam { border-top: 4px solid #B8323E; color: #7A1F2B; }
+QLabel#lblOynanan { border-top: 4px solid #2F6FAE; color: #1F5680; }
+QLabel#lblTamamlanan { border-top: 4px solid #2E8B57; color: #1F6B43; }
+QLineEdit, QComboBox { background: #FFFFFF; border: 1px solid #DCD6DE; border-radius: 8px; padding: 9px 11px; color: #382D30; selection-background-color: #2F6FAE; min-height: 20px; }
+QLineEdit:focus, QComboBox:focus { border: 1px solid #2F6FAE; }
 QComboBox::drop-down { border: 0px; width: 24px; }
 QPushButton { background: #B8323E; color: white; border: none; border-radius: 8px; padding: 10px 17px; font-weight: 600; }
 QPushButton:hover { background: #9D2631; }
 QPushButton:pressed { background: #841F2A; }
-QPushButton#btnGeri { background: #F8E7E8; color: #623E43; }
-QPushButton#btnGeri:hover { background: #F2D3D6; }
-QPushButton#btnSil { background: #FCEDEF; color: #B94C60; }
-QPushButton#btnSil:hover { background: #F8DDE2; }
-QPushButton#btnFavori { background: #FCEDEF; color: #9A3742; }
-QPushButton#btnFavori:hover { background: #F8DDE2; }
-QTableWidget#tblOyunlar { background: #FFFFFF; alternate-background-color: #FFFAFA; border: 1px solid #E9DDE0; border-radius: 14px; gridline-color: #F4EAEC; selection-background-color: #F8E7E8; selection-color: #382D30; outline: 0; }
+QTableWidget#tblOyunlar { background: #FFFFFF; alternate-background-color: #F9F9FB; border: 1px solid #E3DCE0; border-radius: 14px; gridline-color: #EFECEF; selection-background-color: #E9F2FB; selection-color: #1F3447; outline: 0; }
 QTableWidget::item { padding: 8px; border: none; }
-QHeaderView::section { background: #F8EDEF; color: #735E62; border: none; border-bottom: 1px solid #E9DDE0; padding: 13px 9px; font-weight: 700; }
-QScrollBar:vertical { background: #F8F5F5; width: 10px; margin: 2px; }
-QScrollBar::handle:vertical { background: #DDBFC3; border-radius: 5px; min-height: 25px; }
+QHeaderView::section { background: #F1EFF4; color: #4A4352; border: none; border-bottom: 1px solid #DFDAE3; padding: 13px 9px; font-weight: 700; }
+QScrollBar:vertical { background: #F6F2F3; width: 10px; margin: 2px; }
+QScrollBar::handle:vertical { background: #C8C1CC; border-radius: 5px; min-height: 25px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
   
 QFrame#frame_menu { background-color: #7A1F2B; border: none; }
 QFrame#frame_menu QPushButton { text-align: left; background: transparent; color: #FFF7F7; border: none; border-radius: 8px; padding: 10px; min-height: 22px; font-size: 14px; font-weight: 600; }
 QFrame#frame_menu QPushButton:hover { background: #A52C38; }
 QFrame#frame_menu QPushButton:disabled { background: #B8323E; color: #FFFFFF; opacity: 1; }
-QPushButton#btn_menu { background: #F8E7E8; color: #A52C38; font-size: 18px; padding: 5px 12px; border-radius: 10px; min-width: 28px; min-height: 30px; }
+QPushButton#btn_menu { background: #F8E7E8; color: #A52C38; font-size: 18px; padding: 6px 12px; border-radius: 9px; }
 QPushButton#btn_menu:hover { background: #F2D3D6; }
 QFrame#appHeader { background: #FFFFFF; border-bottom: 1px solid #E9DDE0; }
-QLabel#appBrand { color: #7A1F2B; font-size: 22px; font-weight: 700; }
+QLabel#appBrand { color: #7A1F2B; font-family: &quot;Bahnschrift&quot;, &quot;Segoe UI&quot;; font-size: 22px; font-weight: 700; }
 </string>
   </property>
   <layout class="QHBoxLayout" name="ekranAnaLayout">
@@ -126,20 +123,6 @@ QLabel#appBrand { color: #7A1F2B; font-size: 22px; font-weight: 700; }
         </property>
         <property name="text">
          <string>📚  Kütüphane</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="btn_oyun_ekle">
-        <property name="font">
-         <font>
-          <pointsize>10</pointsize>
-          <weight>75</weight>
-          <bold>true</bold>
-         </font>
-        </property>
-        <property name="text">
-         <string>➕  Yeni oyun ekle</string>
         </property>
        </widget>
       </item>
@@ -225,7 +208,7 @@ QLabel#appBrand { color: #7A1F2B; font-size: 22px; font-weight: 700; }
          </font>
         </property>
         <property name="text">
-         <string>🔓  Oturumu kapat</string>
+         <string>↪  Oturumu kapat</string>
         </property>
        </widget>
       </item>
@@ -252,16 +235,16 @@ QLabel#appBrand { color: #7A1F2B; font-size: 22px; font-weight: 700; }
       <number>16</number>
      </property>
      <property name="leftMargin">
-      <number>28</number>
+      <number>22</number>
      </property>
      <property name="topMargin">
-      <number>24</number>
+      <number>20</number>
      </property>
      <property name="rightMargin">
-      <number>28</number>
+      <number>22</number>
      </property>
      <property name="bottomMargin">
-      <number>24</number>
+      <number>20</number>
      </property>
      <item>
       <layout class="QHBoxLayout" name="ustLayout">

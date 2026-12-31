@@ -17,24 +17,42 @@ UI_DOSYASI = os.path.join(KLASOR, "gt_scene2.ui")
 # giris.py ve ortak.py, gt_Ekran1 klasöründe duruyor
 sys.path.append(os.path.join(os.path.dirname(KLASOR), "gt_Ekran1"))
 from giris import ayar_oku, istemci
-from ortak import OrtakMenu
+from ortak import OrtakMenu, hero_guncelle, hero_paneli_olustur, kapak_dosyasi_sil
 from turler import TURLER, tur_sec
 
 oyun_kayitlari = istemci["game_tracker"]["oyunlar"]
 
+# Durum hücresi arka plan renkleri (açık ve koyu mod)
+DURUM_RENKLERI_ACIK = {
+    "Oynanıyor": "#E9F4EF",
+    "Tamamlandı": "#F8E7E8",
+    "İstek listesi": "#FFF4DD",
+    "Beklemede": "#F0EFF3",
+}
+DURUM_RENKLERI_KOYU = {
+    "Oynanıyor": "#233B31",
+    "Tamamlandı": "#44282C",
+    "İstek listesi": "#42361E",
+    "Beklemede": "#332E36",
+}
+
 # Koyu modda açık temanın üstüne eklenen renkler
 KOYU_TEMA = """
 QWidget { color: #EFE6E8; }
-QWidget#Ekran2, QMessageBox { background: #1F1A1B; }
+QWidget#Ekran2, QDialog, QMessageBox { background: #1F1A1B; }
 QFrame#appHeader { background: #2B2426; border-bottom: 1px solid #44383B; }
-QLabel#appBrand { color: #F0A5AE; }
-QLabel#lblBaslik, QLabel#lblBolum { color: #EFE6E8; }
-QLabel#lblAltBaslik { color: #BBAAAE; }
-QLabel#lblToplam, QLabel#lblTamamlanan, QLabel#lblOynanan { background: #2B2426; border-color: #44383B; color: #BBAAAE; }
-QLineEdit, QComboBox { background: #2B2426; border-color: #44383B; color: #EFE6E8; }
-QComboBox QAbstractItemView { background: #2B2426; color: #EFE6E8; }
-QTableWidget#tblOyunlar { background: #2B2426; alternate-background-color: #312A2C; border-color: #44383B; selection-background-color: #5A3A40; selection-color: #FFFFFF; }
-QHeaderView::section { background: #3A2F32; color: #EFE6E8; border-bottom: 1px solid #44383B; }
+QLabel#appBrand, QLabel#lblBaslik { color: #F0A5AE; }
+QLabel#lblBolum { color: #EFE6E8; }
+QLabel#lblAltBaslik, QLabel#lblBilgi { color: #BBAAAE; }
+QLabel#lblToplam, QLabel#lblTamamlanan, QLabel#lblOynanan { background: #2B2426; border-color: #44383B; color: #EFE6E8; }
+QLabel#lblToplam { border-top: 4px solid #B8323E; }
+QLabel#lblOynanan { border-top: 4px solid #4A90C8; }
+QLabel#lblTamamlanan { border-top: 4px solid #4FA57A; }
+QLineEdit, QComboBox, QSpinBox { background: #2B2426; border-color: #44383B; color: #EFE6E8; }
+QComboBox QAbstractItemView { background: #2B2426; color: #EFE6E8; selection-background-color: #35516E; }
+QTableWidget#tblOyunlar { background: #2B2426; alternate-background-color: #312B2F; border-color: #44383B; selection-background-color: #2D435B; selection-color: #FFFFFF; }
+QHeaderView::section { background: #342F38; color: #EFE6E8; border-bottom: 1px solid #48404E; }
+QMessageBox QPushButton { background: #3A2F32; color: #EFE6E8; }
 """
 
 
@@ -54,13 +72,24 @@ class OyunFormu(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Oyunu düzenle" if oyun else "Yeni oyun ekle")
         self.setMinimumWidth(360)
-        self.setStyleSheet("""
-            QDialog { background: #F8F5F5; color: #382D30; }
-            QLabel { color: #625A79; font-weight: 600; }
-            QLineEdit, QComboBox, QSpinBox { background: white; color: #382D30; border: 1px solid #E7DDE0;
-                border-radius: 7px; padding: 7px; min-height: 22px; }
-            QPushButton { background: #B8323E; color: white; border: 0; border-radius: 7px; padding: 8px 14px; }
-        """)
+        koyu = ayar_oku().get("koyu", False)
+        if koyu:
+            self.setStyleSheet("""
+                QDialog { background: #1F1A1B; color: #EFE6E8; font-family: "Segoe UI"; font-size: 13px; }
+                QLabel { color: #F0A5AE; font-weight: 600; }
+                QLineEdit, QComboBox, QSpinBox { background: #2B2426; color: #EFE6E8; border: 1px solid #44383B;
+                    border-radius: 7px; padding: 7px; min-height: 22px; }
+                QComboBox QAbstractItemView { background: #2B2426; color: #EFE6E8; selection-background-color: #5A3A40; }
+                QPushButton { background: #B8323E; color: white; border: 0; border-radius: 7px; padding: 8px 14px; font-weight: 600; }
+            """)
+        else:
+            self.setStyleSheet("""
+                QDialog { background: #F8F5F5; color: #382D30; font-family: "Segoe UI"; font-size: 13px; }
+                QLabel { color: #623E43; font-weight: 600; }
+                QLineEdit, QComboBox, QSpinBox { background: white; color: #382D30; border: 1px solid #E7DDE0;
+                    border-radius: 7px; padding: 7px; min-height: 22px; }
+                QPushButton { background: #B8323E; color: white; border: 0; border-radius: 7px; padding: 8px 14px; font-weight: 600; }
+            """)
 
         self.txtAd = QLineEdit()
         self.cmbDurum = QComboBox()
@@ -99,13 +128,13 @@ class OyunFormu(QDialog):
         layout.addWidget(buttons)
 
         if oyun:
-            self.txtAd.setText(oyun["ad"])
-            self.cmbDurum.setCurrentText(oyun["durum"])
-            self.txtGelistirici.setText(oyun["gelistirici"])
-            self.cmbPlatform.setCurrentText(oyun["platform"])
-            self.spnSure.setValue(oyun["sure"])
-            tur_sec(self.cmbTur, oyun["tur"])
-            self.spnPuan.setValue(oyun["puan"])
+            self.txtAd.setText(oyun.get("ad", ""))
+            self.cmbDurum.setCurrentText(oyun.get("durum", "Oynanıyor"))
+            self.txtGelistirici.setText(oyun.get("gelistirici", ""))
+            self.cmbPlatform.setCurrentText(oyun.get("platform", "PC"))
+            self.spnSure.setValue(oyun.get("sure", 0))
+            tur_sec(self.cmbTur, oyun.get("tur", "Diğer"))
+            self.spnPuan.setValue(oyun.get("puan", 0))
 
     def verileri_al(self):
         return {
@@ -147,11 +176,14 @@ class OyunEkrani(OrtakMenu, QWidget):
 
         # Yan menü, ana ekrandakiyle aynı şekilde açılıp kapanır.
         self.frame_menu.setVisible(True)
+        self.hero_panel = hero_paneli_olustur("Oyun Takibi", self.oyun_ekle)
+        self.lblBaslik.hide()
+        self.btnEkle.hide()
+        self.anaLayout.insertWidget(0, self.hero_panel)
         self.menuyu_kur()
         self.btn_anasayfa.clicked.connect(lambda: self.ekrani_ac("gt_Ekran1"))
         self.btn_kutuphane.clicked.connect(lambda: self.ekrani_ac("gt_Ekran3"))
         self.btn_istatistik.clicked.connect(lambda: self.ekrani_ac("gt_Ekran4"))
-        self.btn_oyun_ekle.clicked.connect(self.oyun_ekle)
         self.btn_oyun_takip.setEnabled(False)
         self.btn_oyun_takip.setToolTip("Şu anda Oyun Takip ekranındasın")
         for button in self.frame_menu.findChildren(type(self.btn_menu)):
@@ -229,40 +261,64 @@ class OyunEkrani(OrtakMenu, QWidget):
             return
         self.tabloyu_yenile()
 
+    def temayi_uygula(self, koyu):
+        super().temayi_uygula(koyu)
+        if hasattr(self, "tblOyunlar") and hasattr(self, "oyunlar"):
+            self.durum_renklerini_guncelle(koyu)
+
+    def durum_renklerini_guncelle(self, koyu):
+        renkler = DURUM_RENKLERI_KOYU if koyu else DURUM_RENKLERI_ACIK
+        varsayilan = "#2B2426" if koyu else "#FFFFFF"
+        for row in range(self.tblOyunlar.rowCount()):
+            item = self.tblOyunlar.item(row, 3)
+            if item is not None:
+                item.setBackground(QColor(renkler.get(item.text(), varsayilan)))
+
     def tabloyu_yenile(self):
         self.oyunlari_yukle()
+        koyu = ayar_oku().get("koyu", False)
+        renkler = DURUM_RENKLERI_KOYU if koyu else DURUM_RENKLERI_ACIK
         self.tblOyunlar.setSortingEnabled(False)
         self.tblOyunlar.setRowCount(len(self.oyunlar))
         for row, oyun in enumerate(self.oyunlar):
+            ad = oyun.get("ad", "İsimsiz oyun")
+            durum = oyun.get("durum", "Beklemede")
+            sure = oyun.get("sure", 0)
+            puan = oyun.get("puan", 0)
+            favori = bool(oyun.get("favori", False))
             degerler = [
-                (2, oyun["ad"]), (3, oyun["durum"]), (4, oyun["gelistirici"]),
-                (5, oyun["platform"]), (6, f'{oyun["sure"]} sa'), (7, oyun["tur"]),
-                (8, str(oyun["puan"]) + "/10" if oyun["puan"] else "—")
+                (2, ad), (3, durum), (4, oyun.get("gelistirici", "")),
+                (5, oyun.get("platform", "")), (6, f"{sure} sa"), (7, oyun.get("tur", "")),
+                (8, f"{puan}/10" if puan else "—")
             ]
             for col, deger in degerler:
                 if col in (6, 8):
-                    item = SayiHucresi(deger, oyun["sure"] if col == 6 else oyun["puan"])
+                    item = SayiHucresi(deger, sure if col == 6 else puan)
                 else:
                     item = QTableWidgetItem(deger)
+                if col == 2:
+                    item.setData(Qt.UserRole, oyun.get("_id"))
                 item.setTextAlignment(Qt.AlignVCenter | (Qt.AlignLeft if col in (2, 4) else Qt.AlignCenter))
                 if col == 3:
-                    renkler = {"Oynanıyor": "#E9F4EF", "Tamamlandı": "#F8E7E8", "İstek listesi": "#FFF4DD", "Beklemede": "#F0EFF3"}
-                    item.setBackground(QColor(renkler.get(oyun["durum"], "#FFFFFF")))
+                    item.setBackground(QColor(renkler.get(durum, "#2B2426" if koyu else "#FFFFFF")))
                 self.tblOyunlar.setItem(row, col, item)
 
             # Her satırdaki kalp, kalem ve çöp kutusu doğrudan ilgili oyunda işlem yapar.
             kalp = self.aksiyon_butonu(
-                "♥" if oyun["favori"] else "♡",
-                "Favorilerden çıkar" if oyun["favori"] else "Favorilere ekle",
-                "#B8323E" if oyun["favori"] else "#8E7E81", "#FCEEF3",
+                "♥" if favori else "♡",
+                "Favorilerden çıkar" if favori else "Favorilere ekle",
+                "#F08A96" if (favori and koyu) else ("#B8323E" if favori else "#8E7E81"),
+                "#3A2F32" if koyu else "#FCEEF3",
                 lambda checked=False, o=oyun: self.favori_degistir(o)
             )
             kalem = self.aksiyon_butonu(
-                "✎", "Oyunu düzenle", "#B8323E", "#F8E7E8",
+                "✎", "Oyunu düzenle", "#A8CFF2" if koyu else "#2F6FAE",
+                "#233447" if koyu else "#E9F2FB",
                 lambda checked=False, o=oyun: self.oyun_duzenle(o)
             )
             cop = self.aksiyon_butonu(
-                "🗑", "Oyunu sil", "#B8323E", "#FCEDEF",
+                "🗑", "Oyunu sil", "#F08A96" if koyu else "#B8323E",
+                "#3A2F32" if koyu else "#FCEDEF",
                 lambda checked=False, o=oyun: self.oyun_sil(o)
             )
             self.tblOyunlar.setCellWidget(row, 0, kalp)
@@ -294,8 +350,8 @@ class OyunEkrani(OrtakMenu, QWidget):
         item = self.tblOyunlar.item(row, 2)
         if item is None:
             return None
-        ad = item.text()
-        return next((i for i, oyun in enumerate(self.oyunlar) if oyun["ad"] == ad), None)
+        oyun_id = item.data(Qt.UserRole)
+        return next((i for i, oyun in enumerate(self.oyunlar) if oyun.get("_id") == oyun_id), None)
 
     def oyun_ekle(self):
         form = OyunFormu(self)
@@ -304,7 +360,7 @@ class OyunEkrani(OrtakMenu, QWidget):
             if not yeni["ad"]:
                 QMessageBox.warning(self, "Eksik bilgi", "Oyun adı boş bırakılamaz.")
                 return
-            if any(o["ad"].casefold() == yeni["ad"].casefold() for o in self.oyunlar):
+            if any(o.get("ad", "").casefold() == yeni["ad"].casefold() for o in self.oyunlar):
                 QMessageBox.warning(self, "Kayıt mevcut", "Bu oyun koleksiyonunda zaten bulunuyor.")
                 return
             yeni["favori"] = False
@@ -326,7 +382,7 @@ class OyunEkrani(OrtakMenu, QWidget):
             if not yeni["ad"]:
                 QMessageBox.warning(self, "Eksik bilgi", "Oyun adı boş bırakılamaz.")
                 return
-            if any(i != index and o["ad"].casefold() == yeni["ad"].casefold() for i, o in enumerate(self.oyunlar)):
+            if any(i != index and o.get("ad", "").casefold() == yeni["ad"].casefold() for i, o in enumerate(self.oyunlar)):
                 QMessageBox.warning(self, "Kayıt mevcut", "Bu oyun koleksiyonunda zaten bulunuyor.")
                 return
             self.veritabanina_yaz(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$set": yeni})
@@ -334,27 +390,29 @@ class OyunEkrani(OrtakMenu, QWidget):
     def oyun_sil(self, oyun):
         if oyun not in self.oyunlar:
             return
-        ad = oyun["ad"]
+        ad = oyun.get("ad", "İsimsiz oyun")
         cevap = QMessageBox.question(
             self, "Oyunu sil", f'“{ad}” koleksiyonundan silinsin mi?',
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No
         )
         if cevap == QMessageBox.Yes:
+            kapak_dosyasi_sil(oyun)
             self.veritabanina_yaz(oyun_kayitlari.delete_one, {"_id": oyun["_id"]})
 
     def favori_degistir(self, oyun):
         if oyun not in self.oyunlar:
             return
         self.veritabanina_yaz(oyun_kayitlari.update_one, {"_id": oyun["_id"]},
-                              {"$set": {"favori": not oyun["favori"]}})
+                              {"$set": {"favori": not bool(oyun.get("favori", False))}})
 
     def istatistikleri_guncelle(self):
         toplam = len(self.oyunlar)
-        oynanan = sum(1 for oyun in self.oyunlar if oyun["durum"] == "Oynanıyor")
-        tamamlanan = sum(1 for oyun in self.oyunlar if oyun["durum"] == "Tamamlandı")
+        oynanan = sum(1 for oyun in self.oyunlar if oyun.get("durum") == "Oynanıyor")
+        tamamlanan = sum(1 for oyun in self.oyunlar if oyun.get("durum") == "Tamamlandı")
         self.lblToplam.setText(f"TOPLAM OYUN\n{toplam} oyun")
         self.lblOynanan.setText(f"OYNANIYOR\n{oynanan} oyun")
         self.lblTamamlanan.setText(f"TAMAMLANAN\n{tamamlanan} oyun")
+        hero_guncelle(self.hero_panel, self.oyunlar)
 
 
 if __name__ == "__main__":
