@@ -13,7 +13,7 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 # giris.py ve ortak.py, gt_Ekran1 klasöründe duruyor
 sys.path.append(os.path.join(os.path.dirname(KLASOR), "gt_Ekran1"))
 from giris import ayar_oku, istemci
-from ortak import OrtakMenu
+from ortak import OrtakMenu, hero_guncelle, hero_paneli_olustur
 
 oyun_kayitlari = istemci["game_tracker"]["oyunlar"]  # Ekran 2 ve 3 ile aynı
 
@@ -41,13 +41,16 @@ class StatisticsWindow(OrtakMenu, QMainWindow):
         super().__init__()
         self.kullanici = kullanici
         uic.loadUi(os.path.join(KLASOR, "gt_scene4.ui"), self)
+        self.hero_panel = hero_paneli_olustur(
+            "İstatistikler", lambda: self.ekrani_ac("gt_Ekran2", ["--add-game"]))
+        self.pageTitle.hide()
+        self.contentLayout.insertWidget(0, self.hero_panel)
         self.menuyu_kur()
 
         self.btn_istatistik.setEnabled(False)
         self.btn_anasayfa.clicked.connect(lambda: self.ekrani_ac("gt_Ekran1"))
         self.btn_kutuphane.clicked.connect(lambda: self.ekrani_ac("gt_Ekran3"))
         self.btn_oyun_takip.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2"))
-        self.btn_oyun_ekle.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2", ["--add-game"]))
         self.istatistikleri_goster()
 
     def istatistikleri_goster(self):
@@ -58,6 +61,7 @@ class StatisticsWindow(OrtakMenu, QMainWindow):
             return
 
         # Üstteki sayılar
+        hero_guncelle(self.hero_panel, oyunlar)
         toplam = len(oyunlar)
         biten = sum(o.get("durum") == "Tamamlandı" for o in oyunlar)
         puanlar = [o["puan"] for o in oyunlar if o.get("puan")]  # 0 = puan yok

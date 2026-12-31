@@ -5,12 +5,16 @@
 <property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>820</height></rect></property>
 <property name="windowTitle"><string>Game Tracker | İstatistikler</string></property>
 <property name="styleSheet"><string notr="true">
+QWidget {
+    font-family: "Segoe UI";
+    font-size: 14px;
+}
 QMainWindow, QWidget#centralwidget, QWidget#content {
-    background: #F8F5F5;
+    background: #F6F2F3;
     color: #382D30;
 }
 QFrame#appHeader { background: #FFFFFF; border-bottom: 1px solid #E9DDE0; }
-QLabel#appBrand { color: #7A1F2B; font-size: 22px; font-weight: 700; }
+QLabel#appBrand { color: #7A1F2B; font-family: "Bahnschrift", "Segoe UI"; font-size: 22px; font-weight: 700; }
 QFrame#frame_menu {
     background-color: #7A1F2B;
     border: none;
@@ -50,15 +54,19 @@ QLabel#pageTitle {
     font-size: 30px;
     font-weight: 800;
 }
-QScrollArea, QWidget#content { background: #F8F5F5; border: none; }
-QLabel#pageTitle { color: #7A1F2B; font-size: 30px; font-weight: 800; }
-QFrame[kart="true"] { background: #FFFFFF; border: 1px solid #E9DDE0; border-radius: 12px; }
-QLabel#totalValue, QLabel#completedValue, QLabel#hoursValue, QLabel#scoreValue { font-size: 28px; font-weight: 800; }
+QScrollArea, QWidget#content { background: #F6F2F3; border: none; }
+QLabel#pageTitle { color: #7A1F2B; font-family: "Bahnschrift", "Segoe UI"; font-size: 30px; font-weight: 700; }
+QFrame[kart="true"] { background: #FFFFFF; border: 1px solid #E3DCE0; border-radius: 14px; }
+QFrame#totalCard { border-top: 4px solid #B8323E; }
+QFrame#completedCard { border-top: 4px solid #2E8B57; }
+QFrame#hoursCard { border-top: 4px solid #2F6FAE; }
+QFrame#scoreCard { border-top: 4px solid #C98400; }
+QLabel#totalValue, QLabel#completedValue, QLabel#hoursValue, QLabel#scoreValue { font-family: "Bahnschrift", "Segoe UI"; font-size: 32px; font-weight: 700; }
 QLabel#totalValue { color: #B8323E; }
 QLabel#completedValue { color: #2E8B57; }
 QLabel#hoursValue { color: #2F6FAE; }
 QLabel#scoreValue { color: #C98400; }
-QLabel#statusTitle, QLabel#genreTitle, QLabel#hoursTitle, QLabel#platformTitle { font-size: 16px; font-weight: 800; }
+QLabel#statusTitle, QLabel#genreTitle, QLabel#hoursTitle, QLabel#platformTitle { font-family: "Bahnschrift", "Segoe UI"; font-size: 18px; font-weight: 700; color: #7A1F2B; }
 QProgressBar { background: #F1ECEE; border: none; border-radius: 6px; max-height: 12px; }
 QProgressBar::chunk { border-radius: 6px; }
 QProgressBar#genreBar1::chunk, QProgressBar#genreBar2::chunk, QProgressBar#genreBar3::chunk, QProgressBar#genreBar4::chunk, QProgressBar#genreBar5::chunk { background: #8B6FD0; }
@@ -113,13 +121,6 @@ QProgressBar#platformBar1::chunk, QProgressBar#platformBar2::chunk, QProgressBar
         <widget class="QPushButton" name="btn_kutuphane">
          <property name="text">
           <string>📚  Kütüphane</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="btn_oyun_ekle">
-         <property name="text">
-          <string>➕  Yeni oyun ekle</string>
          </property>
         </widget>
        </item>
