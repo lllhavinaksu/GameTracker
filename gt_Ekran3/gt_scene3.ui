@@ -5,12 +5,16 @@
 <property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>820</height></rect></property>
 <property name="windowTitle"><string>Game Tracker | Kütüphane</string></property>
 <property name="styleSheet"><string notr="true">
+QWidget {
+    font-family: "Segoe UI";
+    font-size: 14px;
+}
 QMainWindow, QWidget#centralwidget, QWidget#mainArea {
-    background: #F8F5F5;
+    background: #F6F2F3;
     color: #382D30;
 }
 QFrame#appHeader { background: #FFFFFF; border-bottom: 1px solid #E9DDE0; }
-QLabel#appBrand { color: #7A1F2B; font-size: 22px; font-weight: 700; }
+QLabel#appBrand { color: #7A1F2B; font-family: "Bahnschrift", "Segoe UI"; font-size: 22px; font-weight: 700; }
 QFrame#frame_menu {
     background-color: #7A1F2B;
     border: none;
@@ -47,46 +51,54 @@ QPushButton#btn_menu {
 QPushButton#btn_menu:hover { background: #F2D3D6; }
 QLabel#pageTitle {
     color: #7A1F2B;
+    font-family: "Bahnschrift", "Segoe UI";
     font-size: 30px;
-    font-weight: 800;
+    font-weight: 700;
 }
 QLineEdit {
     background: #FFFFFF;
-    color: #7A1F2B;
-    border: 1px solid #E7DDE0;
+    color: #382D30;
+    border: 1px solid #DCD6DE;
     border-radius: 9px;
-    padding: 11px 14px;
+    padding: 10px 14px;
     font-size: 13px;
-    selection-background-color: #B8323E;
+    selection-background-color: #2F6FAE;
 }
 QLineEdit:focus {
-    border: 1px solid #B8323E;
+    border: 1px solid #2F6FAE;
 }
 QPushButton {
     background: #FFFFFF;
-    color: #623E43;
-    border: 1px solid #EBDDE0;
+    color: #4A4352;
+    border: 1px solid #DCD6DE;
     border-radius: 9px;
-    padding: 10px 16px;
+    padding: 9px 15px;
     font-size: 13px;
     font-weight: 600;
 }
 QPushButton:hover {
-    background: #F9EDEF;
-    border-color: #D98B93;
+    background: #F3F1F6;
+    border-color: #9CC4E4;
 }
 QPushButton:checked {
-    background: #F8E7E8;
-    color: #7A1F2B;
-    border: 1px solid #E6A9AF;
+    background: #E9F2FB;
+    color: #1F5680;
+    border: 1px solid #9CC4E4;
     font-weight: 700;
 }
-QPushButton#addGameButton, QPushButton#primaryButton, QPushButton#updateGameButton {
+QPushButton#addGameButton, QPushButton#primaryButton {
     background: #B8323E;
     color: #FFFFFF;
     border: 1px solid #B8323E;
     font-weight: 700;
 }
+QPushButton#updateGameButton {
+    background: #2E8B57;
+    color: #FFFFFF;
+    border: 1px solid #2E8B57;
+    font-weight: 700;
+}
+QPushButton#updateGameButton:hover { background: #267549; }
 QPushButton#addGameButton:hover, QPushButton#primaryButton:hover {
     background: #C94550;
 }
@@ -99,120 +111,129 @@ QWidget#gamesContainer {
 }
 QFrame#gameCard {
     background: #FFFFFF;
-    border: 1px solid #E9DDE0;
-    border-radius: 11px;
+    border: 1px solid #E3DCE0;
+    border-radius: 12px;
 }
 QFrame#gameCard:hover {
-    background: #FFFAFA;
-    border: 1px solid #D98B93;
+    background: #FAFBFD;
+    border: 1px solid #8CB6DC;
 }
 QLabel#cardCover {
-    background: #F3E5E6;
+    background: #ECEAF2;
     border: none;
     border-radius: 7px;
-    color: #8A4B52;
+    color: #5B5270;
+    font-family: "Bahnschrift", "Segoe UI";
     font-size: 14px;
     font-weight: 700;
 }
 QLabel#cardName {
-    color: #7A1F2B;
+    color: #2E2733;
     font-size: 14px;
     font-weight: 700;
 }
 QLabel#cardStatus {
-    color: #B8323E;
+    color: #2F6FAE;
     font-size: 12px;
+    font-weight: 600;
 }
 QLabel#emptyState {
-    color: #827579;
+    color: #7E7585;
     padding: 35px;
 }
 QFrame#detailsPanel {
     background: #FFFFFF;
-    border: 1px solid #E9DDE0;
+    border: 1px solid #D8D1DC;
     border-radius: 12px;
 }
 QLabel#detailCover {
-    background: #F3E5E6;
-    border: 1px solid #E9DDE0;
+    background: #ECEAF2;
+    border: 2px dashed #9CC4E4;
     border-radius: 8px;
-    color: #76636A;
+    color: #5B5270;
     font-size: 13px;
     font-weight: 700;
 }
 QLabel#detailNameLabel {
-    color: #7A1F2B;
-    font-size: 20px;
-    font-weight: 800;
+    color: #2E2733;
+    font-family: "Bahnschrift", "Segoe UI";
+    font-size: 22px;
+    font-weight: 700;
 }
-QPushButton#changeCoverButton, QPushButton#editGameButton, QPushButton#deleteGameButton {
+QPushButton#changeCoverButton, QPushButton#removeCoverButton, QPushButton#editGameButton, QPushButton#deleteGameButton {
     min-height: 28px;
     max-height: 32px;
     padding: 4px 9px;
     font-size: 12px;
     border-radius: 7px;
 }
-QPushButton#deleteGameButton {
-    background: #FCEDEF;
-    color: #B94C60;
-    border: 1px solid #F4DDE2;
-    font-size: 14px;
+QPushButton#changeCoverButton {
+    background: #E9F2FB;
+    color: #1F5680;
+    border: 1px solid #C5DCF2;
 }
-QPushButton#deleteGameButton:hover { background: #F8DDE2; }
+QPushButton#changeCoverButton:hover { background: #D7E8F8; }
+QPushButton#removeCoverButton, QPushButton#deleteGameButton {
+    background: #FBEBEF;
+    color: #A52C38;
+    border: 1px solid #EAC7CD;
+    font-size: 13px;
+}
+QPushButton#removeCoverButton:hover, QPushButton#deleteGameButton:hover { background: #F5D7DC; }
 QLabel#detailNotes {
-    color: #623E43;
-    background: #FBF8F8;
-    border: 1px solid #E9DDE0;
+    color: #4A4352;
+    background: #FAF9FB;
+    border: 1px solid #DFDAE3;
     border-radius: 8px;
     padding: 9px;
     font-size: 12px;
 }
 QLabel#gameCountLabel {
-    color: #B8323E;
+    background: #EFEAFD;
+    color: #4B3A8C;
+    border-radius: 8px;
+    padding: 5px 12px;
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
 }
 QDialog {
-    background: #F8F5F5;
-    color: #7A1F2B;
+    background: #F6F2F3;
+    color: #382D30;
 }
 QDialog QLabel {
-    color: #623E43;
-    font-size: 11px;
+    color: #4A4352;
+    font-size: 13px;
 }
 QTextEdit, QComboBox, QDoubleSpinBox {
     background: #FFFFFF;
-    color: #7A1F2B;
-    border: 1px solid #E7DDE0;
+    color: #382D30;
+    border: 1px solid #DCD6DE;
     border-radius: 8px;
     padding: 7px;
-    font-size: 11px;
+    font-size: 13px;
 }
 QComboBox QAbstractItemView {
     background: #FFFFFF;
-    color: #7A1F2B;
-    selection-background-color: #F8E7E8;
+    color: #382D30;
+    selection-background-color: #E9F2FB;
 }
 QStatusBar {
-    background: #F8F5F5;
-    color: #76636A;
-    font-size: 10px;
+    background: #F6F2F3;
+    color: #6E6575;
+    font-size: 12px;
 }
 QLineEdit#detailStart, QLineEdit#detailEnd { max-width: 130px; }
 QPushButton#updateGameButton, QPushButton#deleteGameButton { max-width: 130px; }
-QComboBox#detailGameplay { background: #E3F0FA; color: #1F5680; border: 1px solid #9CC4E4; border-radius: 7px; padding: 3px 10px; font-size: 14px; font-weight: 800; }
-QFrame#detailsPanel { border: 2px solid #E6B8BE; }
-QLabel#detailCover { border: 2px dashed #D98B93; }
-QLabel#detailNameLabel { font-size: 22px; }
-QLabel#genreCaption, QLabel#gameplayCaption, QLabel#scoreCaption, QLabel#statusCaption { color: #8E7E81; font-size: 13px; font-weight: 600; }
-QLabel#detailGenre, QLabel#detailGameplay, QLabel#detailScore, QLabel#detailStatus { border-radius: 7px; padding: 4px 10px; font-size: 14px; font-weight: 800; }
-QLabel#detailGenre { background: #EEE9FB; color: #4B3A8C; }
-QLabel#detailGameplay { background: #E3F0FA; color: #1F5680; }
-QLabel#detailScore { background: #FFF1D6; color: #8A5A00; }
-QLabel#detailStatus { background: #E3F4EA; color: #1F6B43; }
-QLabel#notesCaption, QLabel#startCaption, QLabel#endCaption { color: #7A1F2B; font-size: 12px; font-weight: 800; }
-QTextEdit#detailNotes { font-size: 13px; color: #382D30; border: 1px solid #D9C3C7; }
-QTextEdit#detailNotes:focus { border: 2px solid #B8323E; }
+QComboBox#detailGameplay { background: #E3F0FA; color: #1F5680; border: 1px solid #9CC4E4; border-radius: 7px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+QLabel#genreCaption, QLabel#gameplayCaption, QLabel#scoreCaption, QLabel#statusCaption { color: #7B7282; font-size: 13px; font-weight: 600; }
+QLabel#detailGenre, QLabel#detailGameplay, QLabel#detailScore, QLabel#detailStatus { border-radius: 7px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+QLabel#detailGenre { background: #EFEAFD; color: #4B3A8C; }
+QLabel#detailGameplay { background: #E9F2FB; color: #1F5680; }
+QLabel#detailScore { background: #FFF4DC; color: #8A5A00; }
+QLabel#detailStatus { background: #E7F5EE; color: #1F6B43; }
+QLabel#notesCaption, QLabel#startCaption, QLabel#endCaption { color: #4B3A8C; font-size: 12px; font-weight: 700; }
+QTextEdit#detailNotes { font-size: 13px; color: #382D30; border: 1px solid #DCD6DE; }
+QTextEdit#detailNotes:focus { border: 2px solid #2F6FAE; }
 QLineEdit#detailStart, QLineEdit#detailEnd { padding: 6px 9px; font-weight: 700; color: #382D30; }
 QPushButton#closePanelButton { padding: 2px 8px; }
 
@@ -265,13 +286,6 @@ QPushButton#closePanelButton { padding: 2px 8px; }
         <widget class="QPushButton" name="btn_kutuphane">
          <property name="text">
           <string>📚  Kütüphane</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QPushButton" name="btn_oyun_ekle">
-         <property name="text">
-          <string>➕  Yeni oyun ekle</string>
          </property>
         </widget>
        </item>
@@ -344,8 +358,8 @@ QPushButton#closePanelButton { padding: 2px 8px; }
 <item><layout class="QHBoxLayout" name="filterLayout"><property name="spacing"><number>8</number></property>
 <item><widget class="QPushButton" name="filterAll"><property name="text"><string>TÜMÜ</string></property><property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property></widget></item>
 <item><widget class="QPushButton" name="filterFavorites"><property name="text"><string>FAVORİLER</string></property><property name="checkable"><bool>true</bool></property></widget></item>
-<item><widget class="QPushButton" name="filterPlaying"><property name="text"><string>DEVAM EDİYOR</string></property><property name="checkable"><bool>true</bool></property></widget></item>
-<item><widget class="QPushButton" name="filterWishlist"><property name="text"><string>WISHLIST</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="filterPlaying"><property name="text"><string>OYNANIYOR</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="filterWishlist"><property name="text"><string>İSTEK LİSTESİ</string></property><property name="checkable"><bool>true</bool></property></widget></item>
 <item><spacer name="filterSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
 <item><widget class="QLabel" name="gameCountLabel"><property name="text"><string>0 OYUN</string></property></widget></item>
 </layout></item>
@@ -354,6 +368,7 @@ QPushButton#closePanelButton { padding: 2px 8px; }
 <item><layout class="QVBoxLayout" name="coverLayout"><property name="spacing"><number>8</number></property>
 <item><widget class="QLabel" name="detailCover"><property name="text"><string>OYUN KAPAĞI</string></property><property name="minimumSize"><size><width>256</width><height>144</height></size></property><property name="maximumSize"><size><width>256</width><height>144</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
 <item><widget class="QPushButton" name="changeCoverButton"><property name="text"><string>✎  Kapak fotoğrafı yükle</string></property></widget></item>
+<item><widget class="QPushButton" name="removeCoverButton"><property name="text"><string>🗑  Kapağı kaldır</string></property></widget></item>
 <item><spacer name="sp_cover"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
 </layout></item>
 <item><layout class="QVBoxLayout" name="infoLayout"><property name="spacing"><number>8</number></property>

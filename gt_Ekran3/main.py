@@ -18,27 +18,25 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 # giris.py ve ortak.py, gt_Ekran1 klasöründe duruyor
 sys.path.append(os.path.join(os.path.dirname(KLASOR), "gt_Ekran1"))
 from giris import ayar_oku, istemci
-from ortak import OrtakMenu
+from ortak import COVERS_DIR, OrtakMenu, hero_guncelle, hero_paneli_olustur, kapak_dosyasi_sil
 from turler import TURLER, tur_sec
 
 oyun_kayitlari = istemci["game_tracker"]["oyunlar"]  # Ekran 2 ile aynı koleksiyon
-
-# ------------------------------------------------------------
-# AYARLAR
-# Oyunlar MongoDB'de, kapak görselleri game_covers klasöründe tutulur.
-# ------------------------------------------------------------
-COVERS_DIR = os.path.join(KLASOR, "game_covers")
 
 KOYU_TEMA = """
 QWidget { color: #EFE6E8; }
 QMainWindow, QWidget#centralwidget, QWidget#mainArea { background: #1F1A1B; color: #EFE6E8; }
 QFrame#appHeader, QFrame#gameCard, QFrame#detailsPanel { background: #2B2426; border-color: #44383B; }
-QFrame#frame_menu { background: #1F1A1B; }
-QFrame#frame_menu QPushButton:hover { background: #3A2F32; }
-QFrame#frame_menu QPushButton:disabled, QFrame#frame_menu QPushButton#btn_kutuphane { background: #B8323E; color: #FFFFFF; }
-QLabel#appBrand, QLabel#pageTitle, QLabel#detailNameLabel, QLabel#cardName { color: #F0A5AE; }
-QLabel#cardStatus, QLabel#gameCountLabel { color: #F08A96; }
-QLabel#cardCover, QLabel#detailCover { background: #3A2F32; border-color: #44383B; color: #E4C6CB; }
+QFrame#gameCard:hover { background: #332B30; border-color: #4A90C8; }
+QLabel#appBrand, QLabel#pageTitle { color: #F0A5AE; }
+QLabel#cardName, QLabel#detailNameLabel { color: #EFE6E8; }
+QLabel#cardStatus { color: #8AC0EE; }
+QLabel#gameCountLabel { background: #322B4A; color: #CFC3F7; }
+QLabel#cardCover, QLabel#detailCover { background: #332E3A; border-color: #4C4557; color: #CBBAC0; }
+QLabel#detailGenre { background: #322B4A; color: #CFC3F7; }
+QLabel#detailGameplay, QComboBox#detailGameplay { background: #233447; color: #A8CFF2; border-color: #35516E; }
+QLabel#detailScore { background: #42361E; color: #F5D07E; }
+QLabel#detailStatus { background: #233B31; color: #9ED9B9; }
 QTextEdit#detailNotes, QLineEdit#detailStart, QLineEdit#detailEnd { background: #241F20; border-color: #44383B; color: #D3C3C6; }
 QLineEdit, QComboBox { background: #2B2426; color: #EFE6E8; border-color: #44383B; }
 QDialog, QMessageBox { background: #1F1A1B; color: #EFE6E8; }
@@ -46,11 +44,15 @@ QDialog QLabel, QMessageBox QLabel { color: #EFE6E8; }
 QTextEdit, QDoubleSpinBox { background: #2B2426; color: #EFE6E8; border-color: #44383B; }
 QPushButton { background: #2B2426; color: #EFE6E8; border-color: #44383B; }
 QDialog QPushButton, QMessageBox QPushButton { background: #3A2F32; color: #EFE6E8; border-color: #44383B; }
-QPushButton:checked, QPushButton:hover { background: #3A2F32; color: #FFFFFF; }
+QPushButton:checked { background: #233447; color: #A8CFF2; border-color: #35516E; }
+QPushButton:hover { background: #3A2F32; color: #FFFFFF; }
+QPushButton#changeCoverButton { background: #233447; color: #A8CFF2; border-color: #35516E; }
+QPushButton#changeCoverButton:hover { background: #2D435B; }
+QPushButton#updateGameButton { background: #2E8B57; border-color: #2E8B57; color: #FFFFFF; }
+QPushButton#removeCoverButton, QPushButton#deleteGameButton { background: #44282C; color: #F4B0BA; border-color: #5E3A40; }
 QPushButton#addGameButton { background: #B8323E; border-color: #B8323E; color: #FFFFFF; }
 QStatusBar { background: #1F1A1B; color: #BBAAAE; }
-QLabel#notesCaption, QLabel#startCaption, QLabel#endCaption { color: #F0A5AE; }
-QPushButton#updateGameButton { background: #B8323E; color: #FFFFFF; }
+QLabel#notesCaption, QLabel#startCaption, QLabel#endCaption { color: #CFC3F7; }
 """
 
 def kapak_resmi(oyun, genislik, yukseklik):
@@ -67,9 +69,21 @@ def kapak_resmi(oyun, genislik, yukseklik):
 
 def tarih_bicimle(kutu, yazi):
     """Yazılan rakamların arasına noktaları koyar: 31122026 -> 31.12.2026"""
+    imlec = kutu.cursorPosition()
+    sol_rakam = sum(k.isdigit() for k in yazi[:imlec])
     rakamlar = "".join(k for k in yazi if k.isdigit())[:8]
     parcalar = [rakamlar[:2], rakamlar[2:4], rakamlar[4:]]
-    kutu.setText(".".join(p for p in parcalar if p))
+    yeni = ".".join(p for p in parcalar if p)
+    kutu.setText(yeni)
+    yeni_imlec = 0
+    sayilan = 0
+    for i, ch in enumerate(yeni):
+        if sayilan >= sol_rakam:
+            break
+        if ch.isdigit():
+            sayilan += 1
+        yeni_imlec = i + 1
+    kutu.setCursorPosition(yeni_imlec)
 
 
 def tarih_gecerli(yazi):
@@ -104,13 +118,17 @@ class GameDialog(QDialog):
         self.oynanis.addItems(["Tek oyunculu", "Çok oyunculu", "Co-op"])
         self.oynanis.setCurrentText(oyun.get("oynanis", "Tek oyunculu"))
         self.gelistirici = QLineEdit(oyun.get("gelistirici", ""))
-        self.platform = QLineEdit(oyun.get("platform", "PC"))
+        self.platform = QComboBox()
+        self.platform.setEditable(True)
+        self.platform.addItems(["Steam", "Epic Games", "PlayStation", "Xbox", "Nintendo Switch", "PC", "Diğer"])
+        self.platform.setCurrentText(oyun.get("platform", "PC"))
         self.sure = QSpinBox()
         self.sure.setRange(0, 99999)
         self.sure.setSuffix(" saat")
         self.sure.setValue(oyun.get("sure", 0))
         self.puan = QSpinBox()
         self.puan.setRange(0, 10)
+        self.puan.setSpecialValueText("Puan yok")
         self.puan.setSuffix(" / 10")
         self.puan.setValue(oyun.get("puan", 0))
         self.durum = QComboBox()
@@ -138,7 +156,7 @@ class GameDialog(QDialog):
             "tur": self.tur.currentText(),
             "oynanis": self.oynanis.currentText().strip(),
             "gelistirici": self.gelistirici.text().strip(),
-            "platform": self.platform.text().strip(),
+            "platform": self.platform.currentText().strip(),
             "sure": self.sure.value(),
             "puan": self.puan.value(),
             "durum": self.durum.currentText(),
@@ -194,18 +212,24 @@ class LibraryWindow(OrtakMenu, QMainWindow):
             "playing": self.filterPlaying,
             "wishlist": self.filterWishlist,
         }
+        self.hero_panel = hero_paneli_olustur(
+            "Kütüphane", lambda: self.ekrani_ac("gt_Ekran2", ["--add-game"]))
+        self.pageTitle.hide()
+        self.addGameButton.hide()
+        self.mainLayout.insertWidget(0, self.hero_panel)
         self.menuyu_kur()
         self.kur_imlecler()
         self.detailsPanel.hide()
 
         self.btn_anasayfa.clicked.connect(lambda: self.ekrani_ac("gt_Ekran1"))
         self.searchInput.textChanged.connect(self.render_games)
-        self.btn_oyun_ekle.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2", ["--add-game"]))
         self.btn_kutuphane.setEnabled(False)
         self.btn_oyun_takip.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2"))
         self.btn_istatistik.clicked.connect(lambda: self.ekrani_ac("gt_Ekran4"))
         self.addGameButton.clicked.connect(self.add_game)
         self.changeCoverButton.clicked.connect(self.change_cover)
+        self.removeCoverButton.clicked.connect(self.remove_cover)
+        self.removeCoverButton.setVisible(False)
         # activated yalnızca kullanıcı listeden seçim yapınca çalışır
         self.detailGameplay.activated[str].connect(self.save_gameplay)
         self.updateGameButton.clicked.connect(self.save_notes)
@@ -232,6 +256,7 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         except PyMongoError:
             QMessageBox.warning(self, "Hata", "MongoDB'ye bağlanılamadı.")
         self.render_games()
+        hero_guncelle(self.hero_panel, self.games)
 
     def write_db(self, islem, *bilgiler):
         """Veritabanı işlemini yapar; başarılıysa True döner."""
@@ -324,8 +349,10 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         resim = kapak_resmi(game, 252, 140)
         if resim:
             self.detailCover.setPixmap(resim)
+            self.removeCoverButton.setVisible(True)
         else:
             self.detailCover.setText("OYUN KAPAĞI\n(yatay görsel)")
+            self.removeCoverButton.setVisible(False)
         self.detailsPanel.show()
 
     def close_panel(self):
@@ -344,6 +371,13 @@ class LibraryWindow(OrtakMenu, QMainWindow):
                                 "Tarihi gg.aa.yyyy olarak gir (8 rakam). Hatalı tarih kaydedilmedi.")
             for anahtar in hatali:
                 del degerler[anahtar]  # not ve doğru tarih yine kaydedilir
+        elif degerler["baslama"] and degerler["bitis"]:
+            bas = datetime.strptime(degerler["baslama"], "%d.%m.%Y")
+            bit = datetime.strptime(degerler["bitis"], "%d.%m.%Y")
+            if bit < bas:
+                QMessageBox.warning(self, "Geçersiz tarih aralığı",
+                                    "Bitiş tarihi başlama tarihinden önce olamaz.")
+                del degerler["bitis"]
         if self.write_db(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$set": degerler}):
             oyun.update(degerler)
             self.statusBar().showMessage("Notlar kaydedildi.", 3500)
@@ -394,6 +428,7 @@ class LibraryWindow(OrtakMenu, QMainWindow):
             self, "Oyun kapağı seç", "", "Görseller (*.png *.jpg *.jpeg *.webp *.bmp)")
         if not path:
             return
+        eski_kapak = oyun.get("kapak")
         dosya = f'{oyun["_id"]}{os.path.splitext(path)[1].lower()}'
         try:
             shutil.copy2(path, os.path.join(COVERS_DIR, dosya))
@@ -401,10 +436,33 @@ class LibraryWindow(OrtakMenu, QMainWindow):
             QMessageBox.critical(self, "Kapak yüklenemedi", str(hata))
             return
         if self.write_db(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$set": {"kapak": dosya}}):
+            if eski_kapak and eski_kapak != dosya:
+                kapak_dosyasi_sil({"kapak": eski_kapak})
             oyun["kapak"] = dosya
-            self.save_notes()
-            self.show_details(oyun)
+            resim = kapak_resmi(oyun, 252, 140)
+            if resim:
+                self.detailCover.setPixmap(resim)
+            self.removeCoverButton.setVisible(True)
             self.render_games()
+            self.statusBar().showMessage("Kapak fotoğrafı güncellendi.", 3500)
+
+    def remove_cover(self):
+        oyun = self.selected_game
+        if oyun is None or not oyun.get("kapak"):
+            return
+        cevap = QMessageBox.question(
+            self, "Kapağı kaldır", f'“{oyun.get("ad", "Oyun")}” kapak fotoğrafı silinsin mi?',
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if cevap != QMessageBox.Yes:
+            return
+        if self.write_db(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$unset": {"kapak": ""}}):
+            kapak_dosyasi_sil(oyun)
+            oyun.pop("kapak", None)
+            self.detailCover.clear()
+            self.detailCover.setText("OYUN KAPAĞI\n(yatay görsel)")
+            self.removeCoverButton.setVisible(False)
+            self.render_games()
+            self.statusBar().showMessage("Kapak fotoğrafı kaldırıldı.", 3500)
 
     def delete_game(self):
         oyun = self.selected_game
@@ -416,6 +474,7 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         if cevap != QMessageBox.Yes:
             return
         if self.write_db(oyun_kayitlari.delete_one, {"_id": oyun["_id"]}):
+            kapak_dosyasi_sil(oyun)
             self.selected_game = None
             self.detailsPanel.hide()
             self.load_games()
