@@ -9,7 +9,7 @@ from urllib.request import urlopen
 from PyQt5.QtCore import QProcess, Qt, pyqtSignal
 from PyQt5.QtWidgets import (
     QComboBox, QFrame, QHBoxLayout, QLabel, QMessageBox, QProgressBar,
-    QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout, QWidget,
+    QPushButton, QSizePolicy, QSpacerItem, QVBoxLayout,
 )
 from pymongo.errors import PyMongoError
 
