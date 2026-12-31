@@ -1,30 +1,33 @@
 import os
-import sys
 import shutil
-import unicodedata
+import sys
+from datetime import datetime
 from functools import partial
+
 from PyQt5 import uic
-from PyQt5.QtCore import Qt, QProcess
+from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
-    QApplication, QBoxLayout, QMainWindow, QWidget, QFrame, QLabel, QPushButton,
-    QVBoxLayout, QHBoxLayout, QDialog, QFormLayout,
-    QLineEdit, QTextEdit, QComboBox, QDoubleSpinBox,
-    QFileDialog, QMessageBox, QSizePolicy
+    QApplication, QMainWindow, QFrame, QLabel, QPushButton, QVBoxLayout,
+    QHBoxLayout, QDialog, QFormLayout, QLineEdit, QComboBox, QSpinBox,
+    QFileDialog, QMessageBox
 )
+from pymongo.errors import PyMongoError
 
-PROJE_KOKU = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJE_KOKU not in sys.path:
-    sys.path.insert(0, PROJE_KOKU)
-from gt_Ekran1.giris import ayar_oku
-from gt_Ekran1.ortak import OrtakMenu
+KLASOR = os.path.dirname(os.path.abspath(__file__))
+# giris.py ve ortak.py, gt_Ekran1 klasöründe duruyor
+sys.path.append(os.path.join(os.path.dirname(KLASOR), "gt_Ekran1"))
+from giris import ayar_oku, istemci
+from ortak import OrtakMenu
+from turler import TURLER, tur_sec
+
+oyun_kayitlari = istemci["game_tracker"]["oyunlar"]  # Ekran 2 ile aynı koleksiyon
 
 # ------------------------------------------------------------
 # AYARLAR
-# Bu sürümde MongoDB bağlantısı yoktur. Oyun verileri geçici olarak bellekte tutulur.
-# Kapak görselleri proje klasöründeki game_covers dizinine kopyalanır.
+# Oyunlar MongoDB'de, kapak görselleri game_covers klasöründe tutulur.
 # ------------------------------------------------------------
-COVERS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "game_covers")
+COVERS_DIR = os.path.join(KLASOR, "game_covers")
 
 KOYU_TEMA = """
 QWidget { color: #EFE6E8; }
@@ -36,7 +39,7 @@ QFrame#frame_menu QPushButton:disabled, QFrame#frame_menu QPushButton#btn_kutuph
 QLabel#appBrand, QLabel#pageTitle, QLabel#detailNameLabel, QLabel#cardName { color: #F0A5AE; }
 QLabel#cardStatus, QLabel#gameCountLabel { color: #F08A96; }
 QLabel#cardCover, QLabel#detailCover { background: #3A2F32; border-color: #44383B; color: #E4C6CB; }
-QLabel#detailNotes { background: #241F20; border-color: #44383B; color: #D3C3C6; }
+QTextEdit#detailNotes, QLineEdit#detailStart, QLineEdit#detailEnd { background: #241F20; border-color: #44383B; color: #D3C3C6; }
 QLineEdit, QComboBox { background: #2B2426; color: #EFE6E8; border-color: #44383B; }
 QDialog, QMessageBox { background: #1F1A1B; color: #EFE6E8; }
 QDialog QLabel, QMessageBox QLabel { color: #EFE6E8; }
@@ -46,187 +49,131 @@ QDialog QPushButton, QMessageBox QPushButton { background: #3A2F32; color: #EFE6
 QPushButton:checked, QPushButton:hover { background: #3A2F32; color: #FFFFFF; }
 QPushButton#addGameButton { background: #B8323E; border-color: #B8323E; color: #FFFFFF; }
 QStatusBar { background: #1F1A1B; color: #BBAAAE; }
+QLabel#notesCaption, QLabel#startCaption, QLabel#endCaption { color: #F0A5AE; }
+QPushButton#updateGameButton { background: #B8323E; color: #FFFFFF; }
 """
 
-FIELD_ALIASES = {
-    "name": ("name", "title", "oyun_adi", "oyunAdi", "oyun"),
-    "genre": ("genre", "tur", "tür", "oyun_turu"),
-    "gameplay": ("gameplay", "oynanis", "oynanış", "game_type"),
-    "score": ("score", "rating", "puan"),
-    "status": ("status", "durum"),
-    "start_date": ("start_date", "baslama_tarihi", "başlama_tarihi"),
-    "end_date": ("end_date", "bitis_tarihi", "bitiş_tarihi"),
-    "notes": ("notes", "note", "notlar", "aciklama", "açıklama"),
-    "cover_path": ("cover_path", "cover", "kapak", "kapak_yolu", "image_path"),
-    "favorite": ("favorite", "is_favorite", "favori"),
-}
+def kapak_resmi(oyun, genislik, yukseklik):
+    """Kapağı yatay alanı tam dolduracak şekilde ölçekleyip ortadan kırpar."""
+    if not oyun.get("kapak"):
+        return None
+    resim = QPixmap(os.path.join(COVERS_DIR, oyun["kapak"]))
+    if resim.isNull():
+        return None
+    resim = resim.scaled(genislik, yukseklik, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+    return resim.copy((resim.width() - genislik) // 2, (resim.height() - yukseklik) // 2,
+                      genislik, yukseklik)
 
 
-def value_of(document, key, default=""):
-    for candidate in FIELD_ALIASES.get(key, (key,)):
-        if candidate in document and document[candidate] is not None:
-            return document[candidate]
-    return default
+def tarih_bicimle(kutu, yazi):
+    """Yazılan rakamların arasına noktaları koyar: 31122026 -> 31.12.2026"""
+    rakamlar = "".join(k for k in yazi if k.isdigit())[:8]
+    parcalar = [rakamlar[:2], rakamlar[2:4], rakamlar[4:]]
+    kutu.setText(".".join(p for p in parcalar if p))
 
 
-def normalize_text(value):
-    """Türkçe karakterleri arama ve durum filtreleri için karşılaştırılabilir yap."""
-    text = unicodedata.normalize("NFKD", str(value or "")).casefold()
-    return "".join(character for character in text if not unicodedata.combining(character))
-
-
-class GameStore:
-    """MongoDB kullanılmadan çalışan geçici, oturumluk veri deposu."""
-
-    def __init__(self):
-        self.connected = False
-        self._games = self.demo_games()
-
-    def all_games(self):
-        return self._games
-
-    def insert(self, data):
-        data["_id"] = "local_" + str(len(self._games) + 1)
-        self._games.append(data)
+def tarih_gecerli(yazi):
+    """Boş bırakılabilir; doluysa gerçek bir gg.aa.yyyy tarihi olmalı."""
+    if not yazi:
         return True
-
-    def update(self, game_id, data):
-        for game in self._games:
-            if game.get("_id") == game_id:
-                game.update(data)
-                return True
+    if len(yazi) != 10:
         return False
-
-    def delete(self, game_id):
-        self._games = [game for game in self._games if game.get("_id") != game_id]
-        return True
-
-    @staticmethod
-    def demo_games():
-        return [
-            {"_id": "demo1", "name": "Hollow Knight", "genre": "Metroidvania",
-             "gameplay": "Tek oyunculu", "score": 9.5, "status": "Devam Ediyor",
-             "start_date": "", "end_date": "", "notes": "Atmosferi ve keşif hissi çok başarılı.",
-             "favorite": True, "cover_path": ""},
-            {"_id": "demo2", "name": "Stardew Valley", "genre": "Simülasyon",
-             "gameplay": "Tek oyunculu", "score": 9, "status": "Tamamlandı",
-             "start_date": "", "end_date": "", "notes": "Rahatlatıcı bir oyun.",
-             "favorite": False, "cover_path": ""},
-            {"_id": "demo3", "name": "Celeste", "genre": "Platform",
-             "gameplay": "Tek oyunculu", "score": 8.5, "status": "İstek listesi",
-             "start_date": "", "end_date": "", "notes": "",
-             "favorite": False, "cover_path": ""},
-        ]
+    try:
+        datetime.strptime(yazi, "%d.%m.%Y")
+    except ValueError:  # örneğin 31.02.2026
+        return False
+    return True
 
 
 class GameDialog(QDialog):
-    def __init__(self, game=None, parent=None):
+    """Oyun ekleme ve bilgilerini düzenleme penceresi."""
+    def __init__(self, oyun=None, parent=None):
         super().__init__(parent)
+        oyun = oyun or {}
         self.setWindowTitle("Oyun bilgileri")
-        self.setMinimumWidth(440)
-        self.game = game or {}
-        layout = QVBoxLayout(self)
-        form = QFormLayout()
-        self.name = QLineEdit(str(value_of(self.game, "name")))
-        self.genre = QLineEdit(str(value_of(self.game, "genre")))
-        self.gameplay = QLineEdit(str(value_of(self.game, "gameplay")))
-        self.score = QDoubleSpinBox()
-        self.score.setRange(0, 10)
-        self.score.setSingleStep(0.5)
-        self.score.setSuffix(" / 10")
-        try:
-            self.score.setValue(float(value_of(self.game, "score", 0) or 0))
-        except (TypeError, ValueError):
-            self.score.setValue(0)
-        self.status = QComboBox()
-        self.status.addItems(["Oynanmadı", "Devam Ediyor", "Tamamlandı", "İstek listesi", "Bırakıldı"])
-        current_status = str(value_of(self.game, "status", "Oynanmadı"))
-        if self.status.findText(current_status) < 0:
-            self.status.addItem(current_status)
-        self.status.setCurrentText(current_status)
-        self.start_date = QLineEdit(str(value_of(self.game, "start_date")))
-        self.start_date.setPlaceholderText("Örn. 30.12.2026")
-        self.end_date = QLineEdit(str(value_of(self.game, "end_date")))
-        self.end_date.setPlaceholderText("Örn. 30.12.2026")
-        self.notes = QTextEdit(str(value_of(self.game, "notes")))
-        self.notes.setPlaceholderText("Oyun hakkındaki düşüncelerini, notlarını yaz...")
-        self.favorite = QComboBox()
-        self.favorite.addItems(["Hayır", "Evet"])
-        self.favorite.setCurrentIndex(1 if value_of(self.game, "favorite", False) else 0)
+        self.setMinimumWidth(360)
+        form = QFormLayout(self)
 
-        for label, widget in [
-            ("Oyun adı", self.name), ("Tür", self.genre), ("Oynanış türü", self.gameplay),
-            ("Puan", self.score), ("Durum", self.status), ("Başlama tarihi", self.start_date),
-            ("Bitiş tarihi", self.end_date), ("Favori", self.favorite), ("Kişisel notlar", self.notes)
+        self.ad = QLineEdit(oyun.get("ad", ""))
+        self.tur = QComboBox()
+        self.tur.addItems(TURLER)
+        if oyun.get("tur"):
+            tur_sec(self.tur, oyun["tur"])
+        self.oynanis = QComboBox()
+        self.oynanis.setEditable(True)
+        self.oynanis.addItems(["Tek oyunculu", "Çok oyunculu", "Co-op"])
+        self.oynanis.setCurrentText(oyun.get("oynanis", "Tek oyunculu"))
+        self.gelistirici = QLineEdit(oyun.get("gelistirici", ""))
+        self.platform = QLineEdit(oyun.get("platform", "PC"))
+        self.sure = QSpinBox()
+        self.sure.setRange(0, 99999)
+        self.sure.setSuffix(" saat")
+        self.sure.setValue(oyun.get("sure", 0))
+        self.puan = QSpinBox()
+        self.puan.setRange(0, 10)
+        self.puan.setSuffix(" / 10")
+        self.puan.setValue(oyun.get("puan", 0))
+        self.durum = QComboBox()
+        self.durum.addItems(["Oynanıyor", "Tamamlandı", "İstek listesi", "Beklemede"])
+        self.durum.setCurrentText(oyun.get("durum", "Oynanıyor"))
+        self.favori = QComboBox()
+        self.favori.addItems(["Hayır", "Evet"])
+        self.favori.setCurrentIndex(1 if oyun.get("favori") else 0)
+
+        for yazi, kutu in [
+            ("Oyun adı", self.ad), ("Tür", self.tur), ("Oynanış", self.oynanis),
+            ("Geliştirici", self.gelistirici), ("Platform", self.platform),
+            ("Süre", self.sure), ("Puan", self.puan), ("Durum", self.durum),
+            ("Favori", self.favori)
         ]:
-            form.addRow(label, widget)
-        layout.addLayout(form)
-        buttons = QHBoxLayout()
-        buttons.addStretch()
-        cancel = QPushButton("Vazgeç")
-        save = QPushButton("Kaydet")
-        save.setObjectName("primaryButton")
-        cancel.clicked.connect(self.reject)
-        save.clicked.connect(self.accept)
-        buttons.addWidget(cancel)
-        buttons.addWidget(save)
-        layout.addLayout(buttons)
+            form.addRow(yazi, kutu)
+        kaydet = QPushButton("Kaydet")
+        kaydet.setObjectName("primaryButton")
+        kaydet.clicked.connect(self.accept)
+        form.addRow(kaydet)
 
     def data(self):
         return {
-            "name": self.name.text().strip(),
-            "genre": self.genre.text().strip(),
-            "gameplay": self.gameplay.text().strip(),
-            "score": self.score.value(),
-            "status": self.status.currentText(),
-            "start_date": self.start_date.text().strip(),
-            "end_date": self.end_date.text().strip(),
-            "favorite": self.favorite.currentIndex() == 1,
-            "notes": self.notes.toPlainText().strip(),
+            "ad": self.ad.text().strip(),
+            "tur": self.tur.currentText(),
+            "oynanis": self.oynanis.currentText().strip(),
+            "gelistirici": self.gelistirici.text().strip(),
+            "platform": self.platform.text().strip(),
+            "sure": self.sure.value(),
+            "puan": self.puan.value(),
+            "durum": self.durum.currentText(),
+            "favori": self.favori.currentIndex() == 1,
         }
 
 
 class GameCard(QFrame):
-    def __init__(self, game, selected=False, parent=None, on_select=None):
-        super().__init__(parent)
-        self.game = game
+    def __init__(self, oyun, on_select):
+        super().__init__()
+        self.oyun = oyun
         self.on_select = on_select
         self.setObjectName("gameCard")
-        self.setProperty("selected", selected)
-        self.setMinimumWidth(205)
-        self.setMaximumWidth(280)
-        self.setMinimumHeight(250)
-        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setFixedSize(216, 184)
         self.setCursor(Qt.PointingHandCursor)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 12, 12, 13)
-        layout.setSpacing(10)
-        cover = QLabel()
+        layout.setContentsMargins(8, 8, 8, 8)
+        layout.setSpacing(4)
+        cover = QLabel("OYUN KAPAĞI")
         cover.setObjectName("cardCover")
-        cover.setMinimumHeight(155)
-        cover.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        cover.setFixedSize(200, 112)  # 16:9 yatay
         cover.setAlignment(Qt.AlignCenter)
-        path = value_of(game, "cover_path")
-        if path and os.path.isfile(str(path)):
-            pix = QPixmap(str(path))
-            cover.setPixmap(pix.scaled(cover.width(), cover.height(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation))
-        else:
-            cover.setText("OYUN KAPAĞI")
+        resim = kapak_resmi(oyun, 200, 112)
+        if resim:
+            cover.setPixmap(resim)
         layout.addWidget(cover)
-        name = QLabel(str(value_of(game, "name", "İsimsiz oyun")))
-        name.setObjectName("cardName")
-        name.setWordWrap(True)
-        name.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        layout.addWidget(name)
-        status = QLabel(str(value_of(game, "status", "Durum belirtilmedi")))
-        status.setObjectName("cardStatus")
-        layout.addWidget(status)
+        for yazi, ad in ((oyun.get("ad", "İsimsiz oyun"), "cardName"),
+                         (oyun.get("durum", "—"), "cardStatus")):
+            etiket = QLabel(yazi)
+            etiket.setObjectName(ad)
+            layout.addWidget(etiket)
 
     def mousePressEvent(self, event):
         if event.button() == Qt.LeftButton:
-            if self.on_select:
-                self.on_select(self.game)
-        super().mousePressEvent(event)
+            self.on_select(self.oyun)
 
 
 class LibraryWindow(OrtakMenu, QMainWindow):
@@ -235,10 +182,8 @@ class LibraryWindow(OrtakMenu, QMainWindow):
     def __init__(self, kullanici):
         super().__init__()
         self.kullanici = kullanici
-        uic.loadUi(os.path.join(os.path.dirname(__file__), "gt_scene3.ui"), self)
-        self.kur_ust_baslik()
-        self.setMinimumSize(1000, 680)
-        self.store = GameStore()
+        uic.loadUi(os.path.join(KLASOR, "gt_scene3.ui"), self)
+        self.setMinimumSize(1180, 720)
         self.games = []
         self.selected_game = None
         self.active_filter = "all"
@@ -252,7 +197,6 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         self.menuyu_kur()
         self.kur_imlecler()
         self.detailsPanel.hide()
-        self.btn_kutuphane.setProperty("active", True)
 
         self.btn_anasayfa.clicked.connect(lambda: self.ekrani_ac("gt_Ekran1"))
         self.searchInput.textChanged.connect(self.render_games)
@@ -262,52 +206,19 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         self.btn_istatistik.clicked.connect(lambda: self.ekrani_ac("gt_Ekran4"))
         self.addGameButton.clicked.connect(self.add_game)
         self.changeCoverButton.clicked.connect(self.change_cover)
-        self.editGameButton.clicked.connect(self.edit_game)
+        # activated yalnızca kullanıcı listeden seçim yapınca çalışır
+        self.detailGameplay.activated[str].connect(self.save_gameplay)
+        self.updateGameButton.clicked.connect(self.save_notes)
+        self.closePanelButton.clicked.connect(self.close_panel)
+        for kutu in (self.detailStart, self.detailEnd):
+            # textEdited yalnızca kullanıcı yazınca çalışır
+            kutu.textEdited.connect(partial(tarih_bicimle, kutu))
         self.deleteGameButton.clicked.connect(self.delete_game)
 
         for key, button in self.filter_buttons.items():
             button.clicked.connect(partial(self.set_filter, key))
 
         self.load_games()
-        self.statusBar().showMessage(
-            "Önizleme modu: değişiklikler uygulama açıkken tutulur.", 5000
-        )
-
-    def kur_ust_baslik(self):
-        """Hamburger ve uygulama adını Ekran 1'deki üst çubuğa taşır."""
-        root = self.centralWidget().layout()
-        sidebar, content = self.frame_menu, self.mainArea
-        body = QWidget(self.centralWidget())
-        body_layout = QHBoxLayout(body)
-        body_layout.setContentsMargins(0, 0, 0, 0)
-        body_layout.setSpacing(0)
-        root.removeWidget(sidebar)
-        root.removeWidget(content)
-        sidebar.setParent(body)
-        content.setParent(body)
-        body_layout.addWidget(sidebar)
-        body_layout.addWidget(content, 1)
-
-        header = QFrame(self.centralWidget())
-        header.setObjectName("appHeader")
-        header.setFixedHeight(68)
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(12, 10, 12, 10)
-        header_layout.setSpacing(14)
-        for layout in self.findChildren(QHBoxLayout):
-            if layout.indexOf(self.btn_menu) >= 0:
-                layout.removeWidget(self.btn_menu)
-                break
-        self.btn_menu.setParent(header)
-        brand = QLabel("🎮 Game Tracker", header)
-        brand.setObjectName("appBrand")
-        header_layout.addWidget(self.btn_menu)
-        header_layout.addWidget(brand)
-        header_layout.addStretch(1)
-
-        root.setDirection(QBoxLayout.TopToBottom)
-        root.addWidget(header)
-        root.addWidget(body, 1)
     def kur_imlecler(self):
         """Sidebar ve filtrelerde tıklanabilir alanları belirt."""
         for button in self.frame_menu.findChildren(QPushButton):
@@ -315,17 +226,21 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         for button in self.filter_buttons.values():
             button.setCursor(Qt.PointingHandCursor)
 
-    def toggle_sidebar(self):
-        self.frame_menu.setVisible(self.frame_menu.isHidden())
-
-    def ekrani_ac(self, klasor, argumanlar=None):
-        yol = os.path.join(os.path.dirname(os.path.dirname(__file__)), klasor, "main.py")
-        QProcess.startDetached(sys.executable, [yol] + (argumanlar or []))
-        self.close()
-
     def load_games(self):
-        self.games = self.store.all_games()
+        try:
+            self.games = list(oyun_kayitlari.find({"kullanici": self.kullanici}))
+        except PyMongoError:
+            QMessageBox.warning(self, "Hata", "MongoDB'ye bağlanılamadı.")
         self.render_games()
+
+    def write_db(self, islem, *bilgiler):
+        """Veritabanı işlemini yapar; başarılıysa True döner."""
+        try:
+            islem(*bilgiler)
+        except PyMongoError:
+            QMessageBox.warning(self, "Hata", "Değişiklik kaydedilemedi.")
+            return False
+        return True
 
     def set_filter(self, key):
         self.active_filter = key
@@ -334,200 +249,176 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         self.render_games()
 
     def filtered_games(self):
-        query = normalize_text(self.searchInput.text().strip())
-        result = []
-        for game in self.games:
-            name = normalize_text(value_of(game, "name"))
-            genre = normalize_text(value_of(game, "genre"))
-            status = normalize_text(value_of(game, "status"))
-            if query and query not in name and query not in genre:
+        arama = self.searchInput.text().strip().casefold()
+        sonuc = []
+        for oyun in self.games:
+            if arama not in oyun.get("ad", "").casefold() and arama not in oyun.get("tur", "").casefold():
                 continue
-            favorite_value = value_of(game, "favorite", False)
-            is_favorite = (
-                favorite_value is True
-                or str(favorite_value).strip().casefold() in {"1", "true", "yes", "evet"}
-            )
-            if self.active_filter == "favorites" and not is_favorite:
+            if self.active_filter == "favorites" and not oyun.get("favori"):
                 continue
-            if self.active_filter == "playing" and not any(
-                marker in status for marker in ("devam", "oynaniyor", "playing", "ongoing")
-            ):
+            if self.active_filter == "playing" and oyun.get("durum") != "Oynanıyor":
                 continue
-            if self.active_filter == "wishlist" and not any(
-                marker in status for marker in ("wish", "istek")
-            ):
+            if self.active_filter == "wishlist" and oyun.get("durum") != "İstek listesi":
                 continue
-            result.append(game)
-        return result
+            sonuc.append(oyun)
+        return sonuc
 
     def render_games(self):
-        previous_rows = self.gamesGrid.rowCount()
         while self.gamesGrid.count():
-            item = self.gamesGrid.takeAt(0)
-            widget = item.widget()
-            if widget:
-                widget.hide()
-                widget.setParent(None)
-                widget.deleteLater()
+            widget = self.gamesGrid.takeAt(0).widget()
+            widget.hide()
+            widget.deleteLater()
         visible = self.filtered_games()
         self.gameCountLabel.setText(f"{len(visible)} OYUN")
-        viewport_width = self.gamesScrollArea.viewport().width()
-        columns = 4 if viewport_width >= 900 else 3
-        for column in range(4):
-            self.gamesGrid.setColumnStretch(column, 0)
-        for row in range(previous_rows + 1):
-            self.gamesGrid.setRowStretch(row, 0)
-        for index, game in enumerate(visible):
-            card = GameCard(
-                game,
-                self.selected_game is game,
-                self.gamesContainer,
-                on_select=self.select_game,
-            )
-            self.gamesGrid.addWidget(card, index // columns, index % columns)
-        for column in range(columns):
-            self.gamesGrid.setColumnStretch(column, 1)
-        row_count = max(1, (len(visible) + columns - 1) // columns)
-        row_height = max(
-            card.minimumHeight() for card in self.gamesContainer.findChildren(GameCard)
-        ) if visible else 210
-        content_height = (
-            row_count * row_height
-            + max(0, row_count - 1) * self.gamesGrid.verticalSpacing()
-            + self.gamesGrid.contentsMargins().top()
-            + self.gamesGrid.contentsMargins().bottom()
-        )
-        self.gamesContainer.setMinimumHeight(content_height)
-        if self.selected_game is not None and self.selected_game not in visible:
-            self.selected_game = None
-            self.detailsPanel.hide()
+        columns = max(1, self.gamesScrollArea.viewport().width() // 232)
+        for index, oyun in enumerate(visible):
+            self.gamesGrid.addWidget(GameCard(oyun, self.select_game),
+                                     index // columns, index % columns, Qt.AlignLeft | Qt.AlignTop)
         if not visible:
-            empty = QLabel("Burada henüz gösterilecek oyun yok.\nEkran 2'den oyun ekleyebilir veya aramanı değiştirebilirsin.")
+            empty = QLabel("Burada henüz gösterilecek oyun yok.")
             empty.setObjectName("emptyState")
-            empty.setAlignment(Qt.AlignCenter)
-            self.gamesGrid.addWidget(empty, 0, 0, 1, columns)
+            self.gamesGrid.addWidget(empty, 0, 0)
+        # Kartlar sol üstte toplansın, boşluk sağda ve altta kalsın
+        for column in range(self.gamesGrid.columnCount()):
+            self.gamesGrid.setColumnStretch(column, 0)
+        for row in range(self.gamesGrid.rowCount()):
+            self.gamesGrid.setRowStretch(row, 0)
+        self.gamesGrid.setColumnStretch(columns, 1)
+        self.gamesGrid.setRowStretch(self.gamesGrid.rowCount(), 1)
+
+    def panel_values(self):
+        return {
+            "notlar": self.detailNotes.toPlainText().strip(),
+            "baslama": self.detailStart.text().strip(),
+            "bitis": self.detailEnd.text().strip(),
+        }
+
+    def ask_unsaved(self):
+        """Güncelle'ye basılmamış yazı varsa kaybolmadan önce sorar."""
+        oyun = self.selected_game
+        if oyun is None or all(oyun.get(k, "") == v for k, v in self.panel_values().items()):
+            return
+        cevap = QMessageBox.question(
+            self, "Kaydedilmemiş not", f'“{oyun["ad"]}” için yazdıkların kaydedilsin mi?',
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
+        if cevap == QMessageBox.Yes:
+            self.save_notes()
 
     def select_game(self, game):
+        self.ask_unsaved()
+        self.show_details(game)
+
+    def show_details(self, game):
         self.selected_game = game
-        if game is None:
-            self.detailsPanel.hide()
-            self.detailNameLabel.setText("Bir oyun seç")
-            for label in (self.detailGenre, self.detailGameplay, self.detailScore,
-                          self.detailStatus, self.detailStart, self.detailEnd):
-                label.setText("—")
-            self.detailNotes.setText("KİŞİSEL NOTLAR\nBir oyunu seçtiğinde notları burada görünür.")
-            self.detailCover.setPixmap(QPixmap())
-            self.detailCover.setText("OYUN KAPAĞI")
-            self.render_games()
-            return
-        self.detailsPanel.show()
-        self.detailNameLabel.setText(str(value_of(game, "name", "İsimsiz oyun")))
-        self.detailGenre.setText(str(value_of(game, "genre", "—") or "—"))
-        self.detailGameplay.setText(str(value_of(game, "gameplay", "—") or "—"))
-        self.detailScore.setText(str(value_of(game, "score", "—") or "—"))
-        self.detailStatus.setText(str(value_of(game, "status", "—") or "—"))
-        self.detailStart.setText(str(value_of(game, "start_date", "—") or "—"))
-        self.detailEnd.setText(str(value_of(game, "end_date", "—") or "—"))
-        notes = str(value_of(game, "notes", "") or "").strip()
-        self.detailNotes.setText(
-            "KİŞİSEL NOTLAR\n" + (notes if notes else "Bu oyun için henüz kişisel not eklenmemiş.")
-        )
-        path = value_of(game, "cover_path")
-        if path and os.path.isfile(str(path)):
-            pix = QPixmap(str(path))
-            self.detailCover.setPixmap(pix.scaled(self.detailCover.width(), self.detailCover.height(), Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation))
-            self.detailCover.setText("")
+        self.detailNameLabel.setText(game.get("ad", "İsimsiz oyun"))
+        self.detailGenre.setText(game.get("tur") or "—")
+        oynanis = game.get("oynanis") or "—"
+        if self.detailGameplay.findText(oynanis) < 0:
+            self.detailGameplay.addItem(oynanis)  # daha önce elle yazılmış değer
+        self.detailGameplay.setCurrentText(oynanis)
+        self.detailScore.setText(f'★ {game["puan"]} / 10' if game.get("puan") else "—")
+        self.detailStatus.setText(game.get("durum") or "—")
+        self.detailStart.setText(game.get("baslama", ""))
+        self.detailEnd.setText(game.get("bitis", ""))
+        self.detailNotes.setPlainText(game.get("notlar", ""))
+        resim = kapak_resmi(game, 252, 140)
+        if resim:
+            self.detailCover.setPixmap(resim)
         else:
-            self.detailCover.setPixmap(QPixmap())
-            self.detailCover.setText("OYUN\nKAPAĞI")
-        self.render_games()
+            self.detailCover.setText("OYUN KAPAĞI\n(yatay görsel)")
+        self.detailsPanel.show()
+
+    def close_panel(self):
+        self.ask_unsaved()
+        self.selected_game = None
+        self.detailsPanel.hide()
+
+    def save_notes(self):
+        oyun = self.selected_game
+        if oyun is None:
+            return
+        degerler = self.panel_values()
+        hatali = [k for k in ("baslama", "bitis") if not tarih_gecerli(degerler[k])]
+        if hatali:
+            QMessageBox.warning(self, "Geçersiz tarih",
+                                "Tarihi gg.aa.yyyy olarak gir (8 rakam). Hatalı tarih kaydedilmedi.")
+            for anahtar in hatali:
+                del degerler[anahtar]  # not ve doğru tarih yine kaydedilir
+        if self.write_db(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$set": degerler}):
+            oyun.update(degerler)
+            self.statusBar().showMessage("Notlar kaydedildi.", 3500)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if hasattr(self, "gamesGrid") and hasattr(self, "gamesScrollArea"):
+        if hasattr(self, "games"):
             self.render_games()
 
     def showEvent(self, event):
         super().showEvent(event)
-        if hasattr(self, "gamesGrid"):
-            self.render_games()
+        self.render_games()
+
+    def closeEvent(self, event):
+        self.ask_unsaved()
+        super().closeEvent(event)
 
     def add_game(self):
         dialog = GameDialog(parent=self)
         if dialog.exec_() != QDialog.Accepted:
             return
         data = dialog.data()
-        if not data["name"]:
+        if not data["ad"]:
             QMessageBox.warning(self, "Eksik bilgi", "Oyun adı boş bırakılamaz.")
             return
-        if self.store.connected:
-            self.store.insert(data)
+        if any(o["ad"].casefold() == data["ad"].casefold() for o in self.games):
+            QMessageBox.warning(self, "Kayıt mevcut", "Bu oyun zaten var.")
+            return
+        data["kullanici"] = self.kullanici
+        if self.write_db(oyun_kayitlari.insert_one, data):
             self.load_games()
-            self.statusBar().showMessage("Oyun kütüphaneye eklendi.", 3500)
-        else:
-            self.store.insert(data)
-            self.load_games()
-            self.statusBar().showMessage("Oyun geçici listeye eklendi.", 3500)
 
-    def edit_game(self):
-        if not self.selected_game:
+    def save_gameplay(self, secim):
+        """Oynanış türü seçilir seçilmez veritabanına kaydedilir."""
+        oyun = self.selected_game
+        if oyun is None:
             return
-        dialog = GameDialog(self.selected_game, self)
-        if dialog.exec_() != QDialog.Accepted:
-            return
-        data = dialog.data()
-        if not data["name"]:
-            QMessageBox.warning(self, "Eksik bilgi", "Oyun adı boş bırakılamaz.")
-            return
-        if self.store.connected:
-            self.store.update(self.selected_game.get("_id"), data)
-        else:
-            self.store.update(self.selected_game.get("_id"), data)
-        self.load_games()
-        match = next((g for g in self.games if g.get("_id") == self.selected_game.get("_id")), None)
-        if match:
-            self.select_game(match)
-        self.statusBar().showMessage("Oyun bilgileri güncellendi.", 3500)
+        deger = "" if secim == "—" else secim
+        if self.write_db(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$set": {"oynanis": deger}}):
+            oyun["oynanis"] = deger
+            self.statusBar().showMessage("Oynanış türü kaydedildi.", 3500)
 
     def change_cover(self):
-        if not self.selected_game:
+        oyun = self.selected_game
+        if oyun is None:
             return
         path, _ = QFileDialog.getOpenFileName(
-            self, "Oyun kapağı seç", "", "Görseller (*.png *.jpg *.jpeg *.webp *.bmp)"
-        )
+            self, "Oyun kapağı seç", "", "Görseller (*.png *.jpg *.jpeg *.webp *.bmp)")
         if not path:
             return
-        ext = os.path.splitext(path)[1].lower() or ".jpg"
-        safe_name = "".join(c for c in str(value_of(self.selected_game, "name", "game")) if c.isalnum() or c in "-_")
-        destination = os.path.join(COVERS_DIR, f"{safe_name}_{self.selected_game.get('_id', 'game')}{ext}")
+        dosya = f'{oyun["_id"]}{os.path.splitext(path)[1].lower()}'
         try:
-            shutil.copy2(path, destination)
-        except Exception as exc:
-            QMessageBox.critical(self, "Kapak yüklenemedi", str(exc))
+            shutil.copy2(path, os.path.join(COVERS_DIR, dosya))
+        except OSError as hata:
+            QMessageBox.critical(self, "Kapak yüklenemedi", str(hata))
             return
-        self.selected_game["cover_path"] = destination
-        if self.store.connected:
-            self.store.update(self.selected_game.get("_id"), {"cover_path": destination})
-        self.select_game(self.selected_game)
-        self.statusBar().showMessage("Oyun kapağı güncellendi.", 3500)
+        if self.write_db(oyun_kayitlari.update_one, {"_id": oyun["_id"]}, {"$set": {"kapak": dosya}}):
+            oyun["kapak"] = dosya
+            self.save_notes()
+            self.show_details(oyun)
+            self.render_games()
 
     def delete_game(self):
-        if not self.selected_game:
+        oyun = self.selected_game
+        if oyun is None:
             return
-        name = str(value_of(self.selected_game, "name", "Bu oyun"))
-        answer = QMessageBox.question(
-            self, "Oyunu sil", f"“{name}” kütüphaneden silinsin mi?",
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
-        )
-        if answer != QMessageBox.Yes:
+        cevap = QMessageBox.question(
+            self, "Oyunu sil", f'“{oyun["ad"]}” kütüphaneden silinsin mi?',
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if cevap != QMessageBox.Yes:
             return
-        if self.store.connected:
-            self.store.delete(self.selected_game.get("_id"))
-        self.store.delete(self.selected_game.get("_id"))
-        self.games = self.store.all_games()
-        self.selected_game = None
-        self.select_game(None)
-        self.statusBar().showMessage("Oyun silindi.", 3500)
+        if self.write_db(oyun_kayitlari.delete_one, {"_id": oyun["_id"]}):
+            self.selected_game = None
+            self.detailsPanel.hide()
+            self.load_games()
 
 
 if __name__ == "__main__":

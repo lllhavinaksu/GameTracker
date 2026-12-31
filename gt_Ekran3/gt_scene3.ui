@@ -1,20 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>LibraryWindow</class>
- <widget class="QMainWindow" name="LibraryWindow">
-  <property name="geometry">
-   <rect>
-    <x>0</x>
-    <y>0</y>
-    <width>1280</width>
-    <height>820</height>
-   </rect>
-  </property>
-  <property name="windowTitle">
-   <string>Game Tracker | Kütüphane</string>
-  </property>
-  <property name="styleSheet">
-   <string notr="true">
+<class>LibraryWindow</class>
+<widget class="QMainWindow" name="LibraryWindow">
+<property name="geometry"><rect><x>0</x><y>0</y><width>1280</width><height>820</height></rect></property>
+<property name="windowTitle"><string>Game Tracker | Kütüphane</string></property>
+<property name="styleSheet"><string notr="true">
 QMainWindow, QWidget#centralwidget, QWidget#mainArea {
     background: #F8F5F5;
     color: #382D30;
@@ -91,7 +81,7 @@ QPushButton:checked {
     border: 1px solid #E6A9AF;
     font-weight: 700;
 }
-QPushButton#addGameButton, QPushButton#primaryButton {
+QPushButton#addGameButton, QPushButton#primaryButton, QPushButton#updateGameButton {
     background: #B8323E;
     color: #FFFFFF;
     border: 1px solid #B8323E;
@@ -162,15 +152,7 @@ QPushButton#changeCoverButton, QPushButton#editGameButton, QPushButton#deleteGam
     font-size: 12px;
     border-radius: 7px;
 }
-QPushButton#editGameButton {
-    min-width: 34px;
-    max-width: 38px;
-    font-size: 15px;
-    font-weight: 700;
-}
 QPushButton#deleteGameButton {
-    min-width: 34px;
-    max-width: 38px;
     background: #FCEDEF;
     color: #B94C60;
     border: 1px solid #F4DDE2;
@@ -216,26 +198,33 @@ QStatusBar {
     color: #76636A;
     font-size: 10px;
 }
-   </string>
-  </property>
-  <widget class="QWidget" name="centralwidget">
-   <layout class="QHBoxLayout" name="rootLayout">
-    <property name="spacing">
-     <number>0</number>
-    </property>
-    <property name="leftMargin">
-     <number>0</number>
-    </property>
-    <property name="topMargin">
-     <number>0</number>
-    </property>
-    <property name="rightMargin">
-     <number>0</number>
-    </property>
-    <property name="bottomMargin">
-     <number>0</number>
-    </property>
-    <item>
+QLineEdit#detailStart, QLineEdit#detailEnd { max-width: 130px; }
+QPushButton#updateGameButton, QPushButton#deleteGameButton { max-width: 130px; }
+QComboBox#detailGameplay { background: #E3F0FA; color: #1F5680; border: 1px solid #9CC4E4; border-radius: 7px; padding: 3px 10px; font-size: 14px; font-weight: 800; }
+QFrame#detailsPanel { border: 2px solid #E6B8BE; }
+QLabel#detailCover { border: 2px dashed #D98B93; }
+QLabel#detailNameLabel { font-size: 22px; }
+QLabel#genreCaption, QLabel#gameplayCaption, QLabel#scoreCaption, QLabel#statusCaption { color: #8E7E81; font-size: 13px; font-weight: 600; }
+QLabel#detailGenre, QLabel#detailGameplay, QLabel#detailScore, QLabel#detailStatus { border-radius: 7px; padding: 4px 10px; font-size: 14px; font-weight: 800; }
+QLabel#detailGenre { background: #EEE9FB; color: #4B3A8C; }
+QLabel#detailGameplay { background: #E3F0FA; color: #1F5680; }
+QLabel#detailScore { background: #FFF1D6; color: #8A5A00; }
+QLabel#detailStatus { background: #E3F4EA; color: #1F6B43; }
+QLabel#notesCaption, QLabel#startCaption, QLabel#endCaption { color: #7A1F2B; font-size: 12px; font-weight: 800; }
+QTextEdit#detailNotes { font-size: 13px; color: #382D30; border: 1px solid #D9C3C7; }
+QTextEdit#detailNotes:focus { border: 2px solid #B8323E; }
+QLineEdit#detailStart, QLineEdit#detailEnd { padding: 6px 9px; font-weight: 700; color: #382D30; }
+QPushButton#closePanelButton { padding: 2px 8px; }
+
+</string></property>
+<widget class="QWidget" name="centralwidget"><layout class="QVBoxLayout" name="rootLayout"><property name="spacing"><number>0</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+<item><widget class="QFrame" name="appHeader"><property name="minimumSize"><size><width>0</width><height>68</height></size></property><property name="maximumSize"><size><width>16777215</width><height>68</height></size></property><layout class="QHBoxLayout" name="appHeaderLayout"><property name="spacing"><number>14</number></property>
+<item><widget class="QPushButton" name="btn_menu"><property name="text"><string>☰</string></property></widget></item>
+<item><widget class="QLabel" name="appBrand"><property name="text"><string>🎮 Game Tracker</string></property></widget></item>
+<item><spacer name="sp_header"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+</layout></widget></item>
+<item><layout class="QHBoxLayout" name="bodyLayout"><property name="spacing"><number>0</number></property><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property>
+<item>
      <widget class="QFrame" name="frame_menu">
       <property name="minimumSize">
        <size>
@@ -345,444 +334,64 @@ QStatusBar {
       </layout>
      </widget>
     </item>
-    <item>
-     <widget class="QWidget" name="mainArea" native="true">
-      <layout class="QVBoxLayout" name="mainLayout">
-       <property name="spacing">
-        <number>14</number>
-       </property>
-       <property name="leftMargin">
-        <number>28</number>
-       </property>
-       <property name="topMargin">
-        <number>24</number>
-       </property>
-       <property name="rightMargin">
-        <number>28</number>
-       </property>
-       <property name="bottomMargin">
-        <number>22</number>
-       </property>
-       <item>
-        <layout class="QHBoxLayout" name="headerLayout">
-         <item>
-          <widget class="QPushButton" name="btn_menu">
-           <property name="text">
-            <string>☰</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="titleLayout">
-           <item>
-            <widget class="QLabel" name="pageTitle">
-             <property name="text">
-              <string>Kütüphane</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-         <item>
-          <spacer name="headerSpacer">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="QLineEdit" name="searchInput">
-           <property name="minimumSize">
-            <size>
-             <width>320</width>
-             <height>46</height>
-            </size>
-           </property>
-           <property name="placeholderText">
-            <string>⌕   Kütüphanende oyun ara...</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="addGameButton">
-           <property name="minimumSize">
-            <size>
-             <width>150</width>
-             <height>46</height>
-            </size>
-           </property>
-           <property name="text">
-            <string>＋  Oyun ekle</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="filterLayout">
-         <property name="spacing">
-          <number>8</number>
-         </property>
-         <item>
-          <widget class="QPushButton" name="filterAll">
-           <property name="text">
-            <string>Tümü</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-           <property name="checked">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="filterFavorites">
-           <property name="text">
-            <string>♡  Favoriler</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="filterPlaying">
-           <property name="text">
-            <string>◷  Devam ediyor</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="filterWishlist">
-           <property name="text">
-            <string>✧  İstek listesi</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="filterSpacer">
-           <property name="orientation">
-            <enum>Qt::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="QLabel" name="gameCountLabel">
-           <property name="text">
-            <string>0 OYUN</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="QScrollArea" name="gamesScrollArea">
-         <property name="frameShape">
-          <enum>QFrame::NoFrame</enum>
-         </property>
-         <property name="widgetResizable">
-          <bool>true</bool>
-         </property>
-         <widget class="QWidget" name="gamesContainer">
-          <property name="geometry">
-           <rect>
-            <x>0</x>
-            <y>0</y>
-            <width>1014</width>
-            <height>418</height>
-           </rect>
-          </property>
-          <layout class="QGridLayout" name="gamesGrid">
-           <property name="leftMargin">
-            <number>2</number>
-           </property>
-           <property name="topMargin">
-            <number>4</number>
-           </property>
-           <property name="rightMargin">
-            <number>2</number>
-           </property>
-           <property name="bottomMargin">
-            <number>8</number>
-           </property>
-           <property name="horizontalSpacing">
-            <number>18</number>
-           </property>
-           <property name="verticalSpacing">
-            <number>22</number>
-           </property>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="detailsPanel">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>224</height>
-          </size>
-         </property>
-         <property name="frameShape">
-          <enum>QFrame::NoFrame</enum>
-         </property>
-         <layout class="QHBoxLayout" name="detailsLayout">
-          <property name="spacing">
-           <number>18</number>
-          </property>
-          <property name="leftMargin">
-           <number>18</number>
-          </property>
-          <property name="topMargin">
-           <number>16</number>
-          </property>
-          <property name="rightMargin">
-           <number>18</number>
-          </property>
-          <property name="bottomMargin">
-           <number>16</number>
-          </property>
-          <item>
-           <widget class="QLabel" name="detailCover">
-            <property name="minimumSize">
-             <size>
-              <width>132</width>
-              <height>176</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>132</width>
-              <height>176</height>
-             </size>
-            </property>
-            <property name="text">
-             <string>OYUN KAPAĞI</string>
-            </property>
-            <property name="alignment">
-             <set>Qt::AlignCenter</set>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <layout class="QVBoxLayout" name="detailFieldsLayout">
-            <item>
-             <widget class="QLabel" name="detailNameLabel">
-              <property name="text">
-               <string>Bir oyun seç</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <layout class="QHBoxLayout" name="detailMetaLayout">
-              <item>
-               <layout class="QFormLayout" name="leftForm">
-                <item row="0" column="0">
-                 <widget class="QLabel" name="genreCaption">
-                  <property name="text">
-                   <string>Tür</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="0" column="1">
-                 <widget class="QLabel" name="detailGenre">
-                  <property name="text">
-                   <string>—</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="0">
-                 <widget class="QLabel" name="gameplayCaption">
-                  <property name="text">
-                   <string>Oynanış türü</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="1">
-                 <widget class="QLabel" name="detailGameplay">
-                  <property name="text">
-                   <string>—</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="2" column="0">
-                 <widget class="QLabel" name="scoreCaption">
-                  <property name="text">
-                   <string>Puan</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="2" column="1">
-                 <widget class="QLabel" name="detailScore">
-                  <property name="text">
-                   <string>—</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-              <item>
-               <layout class="QFormLayout" name="rightForm">
-                <item row="0" column="0">
-                 <widget class="QLabel" name="statusCaption">
-                  <property name="text">
-                   <string>Durum</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="0" column="1">
-                 <widget class="QLabel" name="detailStatus">
-                  <property name="text">
-                   <string>—</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="0">
-                 <widget class="QLabel" name="startCaption">
-                  <property name="text">
-                   <string>Başlama</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="1" column="1">
-                 <widget class="QLabel" name="detailStart">
-                  <property name="text">
-                   <string>—</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="2" column="0">
-                 <widget class="QLabel" name="endCaption">
-                  <property name="text">
-                   <string>Bitiş</string>
-                  </property>
-                 </widget>
-                </item>
-                <item row="2" column="1">
-                 <widget class="QLabel" name="detailEnd">
-                  <property name="text">
-                   <string>—</string>
-                  </property>
-                 </widget>
-                </item>
-               </layout>
-              </item>
-             </layout>
-            </item>
-            <item>
-             <layout class="QHBoxLayout" name="detailActionsLayout">
-              <property name="spacing">
-               <number>7</number>
-              </property>
-              <item>
-               <widget class="QPushButton" name="changeCoverButton">
-                <property name="toolTip">
-                 <string>Oyun kapağını değiştir</string>
-                </property>
-                <property name="text">
-                 <string>Kapak değiştir</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="editGameButton">
-                <property name="minimumSize">
-                 <size>
-                  <width>54</width>
-                  <height>38</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>58</width>
-                  <height>42</height>
-                 </size>
-                </property>
-                <property name="toolTip">
-                 <string>Oyun bilgilerini düzenle</string>
-                </property>
-                <property name="text">
-                 <string>✎</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="deleteGameButton">
-                <property name="minimumSize">
-                 <size>
-                  <width>54</width>
-                  <height>38</height>
-                 </size>
-                </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>58</width>
-                  <height>42</height>
-                 </size>
-                </property>
-                <property name="toolTip">
-                 <string>Oyunu sil</string>
-                </property>
-                <property name="text">
-                 <string>🗑</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <widget class="QLabel" name="detailNotes">
-            <property name="minimumSize">
-             <size>
-              <width>185</width>
-              <height>95</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>260</width>
-              <height>160</height>
-             </size>
-            </property>
-            <property name="text">
-             <string>KİŞİSEL NOTLAR
-Bu oyun hakkındaki düşüncelerin burada görünecek.</string>
-            </property>
-            <property name="wordWrap">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-      </layout>
-     </widget>
-    </item>
-   </layout>
-  </widget>
- </widget>
- <resources/>
- <connections/>
+    <item><widget class="QWidget" name="mainArea"><layout class="QVBoxLayout" name="mainLayout"><property name="spacing"><number>12</number></property><property name="leftMargin"><number>20</number></property><property name="topMargin"><number>20</number></property><property name="rightMargin"><number>20</number></property><property name="bottomMargin"><number>20</number></property>
+<item><layout class="QHBoxLayout" name="headerLayout"><property name="spacing"><number>12</number></property>
+<item><widget class="QLabel" name="pageTitle"><property name="text"><string>KÜTÜPHANE</string></property></widget></item>
+<item><spacer name="headerSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+<item><widget class="QLineEdit" name="searchInput"><property name="minimumSize"><size><width>300</width><height>42</height></size></property><property name="placeholderText"><string>⌕   Kütüphanende oyun ara...</string></property></widget></item>
+<item><widget class="QPushButton" name="addGameButton"><property name="text"><string>＋  Oyun ekle</string></property><property name="minimumSize"><size><width>140</width><height>42</height></size></property></widget></item>
+</layout></item>
+<item><layout class="QHBoxLayout" name="filterLayout"><property name="spacing"><number>8</number></property>
+<item><widget class="QPushButton" name="filterAll"><property name="text"><string>TÜMÜ</string></property><property name="checkable"><bool>true</bool></property><property name="checked"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="filterFavorites"><property name="text"><string>FAVORİLER</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="filterPlaying"><property name="text"><string>DEVAM EDİYOR</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+<item><widget class="QPushButton" name="filterWishlist"><property name="text"><string>WISHLIST</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+<item><spacer name="filterSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+<item><widget class="QLabel" name="gameCountLabel"><property name="text"><string>0 OYUN</string></property></widget></item>
+</layout></item>
+<item><widget class="QScrollArea" name="gamesScrollArea"><property name="widgetResizable"><bool>true</bool></property><widget class="QWidget" name="gamesContainer"><layout class="QGridLayout" name="gamesGrid"><property name="horizontalSpacing"><number>16</number></property><property name="verticalSpacing"><number>16</number></property></layout></widget></widget></item>
+<item><widget class="QFrame" name="detailsPanel"><property name="minimumSize"><size><width>0</width><height>252</height></size></property><property name="maximumSize"><size><width>16777215</width><height>270</height></size></property><layout class="QHBoxLayout" name="detailsLayout"><property name="spacing"><number>18</number></property><property name="leftMargin"><number>14</number></property><property name="topMargin"><number>14</number></property><property name="rightMargin"><number>14</number></property><property name="bottomMargin"><number>14</number></property>
+<item><layout class="QVBoxLayout" name="coverLayout"><property name="spacing"><number>8</number></property>
+<item><widget class="QLabel" name="detailCover"><property name="text"><string>OYUN KAPAĞI</string></property><property name="minimumSize"><size><width>256</width><height>144</height></size></property><property name="maximumSize"><size><width>256</width><height>144</height></size></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+<item><widget class="QPushButton" name="changeCoverButton"><property name="text"><string>✎  Kapak fotoğrafı yükle</string></property></widget></item>
+<item><spacer name="sp_cover"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+</layout></item>
+<item><layout class="QVBoxLayout" name="infoLayout"><property name="spacing"><number>8</number></property>
+<item><widget class="QLabel" name="detailNameLabel"><property name="text"><string>Bir oyun seç</string></property><property name="wordWrap"><bool>true</bool></property><property name="maximumSize"><size><width>230</width><height>70</height></size></property></widget></item>
+<item><layout class="QFormLayout" name="infoForm"><property name="spacing"><number>7</number></property>
+<item row="0" column="0"><widget class="QLabel" name="genreCaption"><property name="text"><string>Tür</string></property></widget></item>
+<item row="0" column="1"><widget class="QLabel" name="detailGenre"><property name="text"><string>—</string></property></widget></item>
+<item row="1" column="0"><widget class="QLabel" name="gameplayCaption"><property name="text"><string>Oynanış</string></property></widget></item>
+<item row="1" column="1"><widget class="QComboBox" name="detailGameplay"><item><property name="text"><string>—</string></property></item><item><property name="text"><string>Tek oyunculu</string></property></item><item><property name="text"><string>Çok oyunculu</string></property></item><item><property name="text"><string>Co-op</string></property></item></widget></item>
+<item row="2" column="0"><widget class="QLabel" name="scoreCaption"><property name="text"><string>Puan</string></property></widget></item>
+<item row="2" column="1"><widget class="QLabel" name="detailScore"><property name="text"><string>—</string></property></widget></item>
+<item row="3" column="0"><widget class="QLabel" name="statusCaption"><property name="text"><string>Durum</string></property></widget></item>
+<item row="3" column="1"><widget class="QLabel" name="detailStatus"><property name="text"><string>—</string></property></widget></item>
+</layout></item>
+<item><spacer name="sp_info"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+</layout></item>
+<item><layout class="QVBoxLayout" name="notesLayout"><property name="spacing"><number>6</number></property>
+<item><widget class="QLabel" name="notesCaption"><property name="text"><string>📝  KİŞİSEL NOTLAR</string></property></widget></item>
+<item><widget class="QTextEdit" name="detailNotes"><property name="minimumSize"><size><width>200</width><height>120</height></size></property><property name="acceptRichText"><bool>false</bool></property><property name="placeholderText"><string>Oyun hakkındaki notlarını buraya yaz, sonra Güncelle’ye bas.</string></property></widget></item>
+</layout></item>
+<item><layout class="QVBoxLayout" name="actionLayout"><property name="spacing"><number>5</number></property>
+<item><layout class="QHBoxLayout" name="closeLayout">
+<item><spacer name="sp_close"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+<item><widget class="QPushButton" name="closePanelButton"><property name="text"><string>✕</string></property></widget></item>
+</layout></item>
+<item><widget class="QLabel" name="startCaption"><property name="text"><string>BAŞLAMA TARİHİ</string></property></widget></item>
+<item><widget class="QLineEdit" name="detailStart"><property name="placeholderText"><string>gg.aa.yyyy</string></property><property name="maximumSize"><size><width>140</width><height>40</height></size></property></widget></item>
+<item><widget class="QLabel" name="endCaption"><property name="text"><string>BİTİŞ TARİHİ</string></property></widget></item>
+<item><widget class="QLineEdit" name="detailEnd"><property name="placeholderText"><string>gg.aa.yyyy</string></property><property name="maximumSize"><size><width>140</width><height>40</height></size></property></widget></item>
+<item><spacer name="sp_actions"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>0</width><height>0</height></size></property></spacer></item>
+<item><widget class="QPushButton" name="updateGameButton"><property name="text"><string>Güncelle</string></property></widget></item>
+<item><widget class="QPushButton" name="deleteGameButton"><property name="text"><string>🗑  Sil</string></property></widget></item>
+</layout></item>
+</layout></widget></item>
+</layout></widget></item>
+</layout></item>
+</layout></widget>
+</widget>
+<resources/>
+<connections/>
 </ui>
