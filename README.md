@@ -22,7 +22,8 @@ Kullanıcılar kendi hesaplarıyla giriş yapabilir, oyun koleksiyonlarını ekl
    - **🔥 Şu An Oynanıyor** (kapak küçük resimli veya renkli baş harf rozetli mini kartlar)
    - **👑 En'ler** (*En çok oynanan, Favoriler, Beğenilenler, Son eklenen*)
    - **📊 Durum Dağılımı** (renkli ilerleme çubukları)
-   - **✨ Sırada Ne Oynasan?** (beğendiğin türlere göre istek listesi önerisi, favori tür rozeti ve **🎲 Rastgele Oyun Seç**)
+   - **✨ Sırada Ne Oynasan?** (beğendiğin türlere göre istek listesi önerisi ve favori tür rozeti)
+   - **🎲 Rastgele Oyun Seç:** Ne oynayacağına karar veremediğinde *İstek listesi*, *Beklemede* veya *Oynanıyor* durumundaki oyunlardan rastgele birini seçip önerir.
 2. **Oyun Takibi (`gt_Ekran2`):**
    - Aranabilir, durum filtreli ve sayısal sıralanabilir oyun tablosu (*süre ve puan sayıya göre sıralanır*)
    - Satır içi aksiyonlar: **Favori (`♥`)**, **Düzenle (`✎`)**, **Sil (`🗑`)**
