@@ -9,7 +9,6 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QFrame, QLabel, QPushButton, QVBoxLayout,
-    QHBoxLayout, QDialog, QFormLayout, QLineEdit, QComboBox, QSpinBox,
     QFileDialog, QMessageBox
 )
 from pymongo.errors import PyMongoError
@@ -19,7 +18,6 @@ KLASOR = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(os.path.dirname(KLASOR), "gt_Ekran1"))
 from giris import ayar_oku, istemci
 from ortak import COVERS_DIR, OrtakMenu, hero_guncelle, hero_paneli_olustur, kapak_dosyasi_sil
-from turler import TURLER, tur_sec
 
 oyun_kayitlari = istemci["game_tracker"]["oyunlar"]  # Ekran 2 ile aynı koleksiyon
 
@@ -99,71 +97,6 @@ def tarih_gecerli(yazi):
     return True
 
 
-class GameDialog(QDialog):
-    """Oyun ekleme ve bilgilerini düzenleme penceresi."""
-    def __init__(self, oyun=None, parent=None):
-        super().__init__(parent)
-        oyun = oyun or {}
-        self.setWindowTitle("Oyun bilgileri")
-        self.setMinimumWidth(360)
-        form = QFormLayout(self)
-
-        self.ad = QLineEdit(oyun.get("ad", ""))
-        self.tur = QComboBox()
-        self.tur.addItems(TURLER)
-        if oyun.get("tur"):
-            tur_sec(self.tur, oyun["tur"])
-        self.oynanis = QComboBox()
-        self.oynanis.setEditable(True)
-        self.oynanis.addItems(["Tek oyunculu", "Çok oyunculu", "Co-op"])
-        self.oynanis.setCurrentText(oyun.get("oynanis", "Tek oyunculu"))
-        self.gelistirici = QLineEdit(oyun.get("gelistirici", ""))
-        self.platform = QComboBox()
-        self.platform.setEditable(True)
-        self.platform.addItems(["Steam", "Epic Games", "PlayStation", "Xbox", "Nintendo Switch", "PC", "Diğer"])
-        self.platform.setCurrentText(oyun.get("platform", "PC"))
-        self.sure = QSpinBox()
-        self.sure.setRange(0, 99999)
-        self.sure.setSuffix(" saat")
-        self.sure.setValue(oyun.get("sure", 0))
-        self.puan = QSpinBox()
-        self.puan.setRange(0, 10)
-        self.puan.setSpecialValueText("Puan yok")
-        self.puan.setSuffix(" / 10")
-        self.puan.setValue(oyun.get("puan", 0))
-        self.durum = QComboBox()
-        self.durum.addItems(["Oynanıyor", "Tamamlandı", "İstek listesi", "Beklemede"])
-        self.durum.setCurrentText(oyun.get("durum", "Oynanıyor"))
-        self.favori = QComboBox()
-        self.favori.addItems(["Hayır", "Evet"])
-        self.favori.setCurrentIndex(1 if oyun.get("favori") else 0)
-
-        for yazi, kutu in [
-            ("Oyun adı", self.ad), ("Tür", self.tur), ("Oynanış", self.oynanis),
-            ("Geliştirici", self.gelistirici), ("Platform", self.platform),
-            ("Süre", self.sure), ("Puan", self.puan), ("Durum", self.durum),
-            ("Favori", self.favori)
-        ]:
-            form.addRow(yazi, kutu)
-        kaydet = QPushButton("Kaydet")
-        kaydet.setObjectName("primaryButton")
-        kaydet.clicked.connect(self.accept)
-        form.addRow(kaydet)
-
-    def data(self):
-        return {
-            "ad": self.ad.text().strip(),
-            "tur": self.tur.currentText(),
-            "oynanis": self.oynanis.currentText().strip(),
-            "gelistirici": self.gelistirici.text().strip(),
-            "platform": self.platform.currentText().strip(),
-            "sure": self.sure.value(),
-            "puan": self.puan.value(),
-            "durum": self.durum.currentText(),
-            "favori": self.favori.currentIndex() == 1,
-        }
-
-
 class GameCard(QFrame):
     def __init__(self, oyun, on_select):
         super().__init__()
@@ -226,7 +159,6 @@ class LibraryWindow(OrtakMenu, QMainWindow):
         self.btn_kutuphane.setEnabled(False)
         self.btn_oyun_takip.clicked.connect(lambda: self.ekrani_ac("gt_Ekran2"))
         self.btn_istatistik.clicked.connect(lambda: self.ekrani_ac("gt_Ekran4"))
-        self.addGameButton.clicked.connect(self.add_game)
         self.changeCoverButton.clicked.connect(self.change_cover)
         self.removeCoverButton.clicked.connect(self.remove_cover)
         self.removeCoverButton.setVisible(False)
@@ -394,21 +326,6 @@ class LibraryWindow(OrtakMenu, QMainWindow):
     def closeEvent(self, event):
         self.ask_unsaved()
         super().closeEvent(event)
-
-    def add_game(self):
-        dialog = GameDialog(parent=self)
-        if dialog.exec_() != QDialog.Accepted:
-            return
-        data = dialog.data()
-        if not data["ad"]:
-            QMessageBox.warning(self, "Eksik bilgi", "Oyun adı boş bırakılamaz.")
-            return
-        if any(o["ad"].casefold() == data["ad"].casefold() for o in self.games):
-            QMessageBox.warning(self, "Kayıt mevcut", "Bu oyun zaten var.")
-            return
-        data["kullanici"] = self.kullanici
-        if self.write_db(oyun_kayitlari.insert_one, data):
-            self.load_games()
 
     def save_gameplay(self, secim):
         """Oynanış türü seçilir seçilmez veritabanına kaydedilir."""
